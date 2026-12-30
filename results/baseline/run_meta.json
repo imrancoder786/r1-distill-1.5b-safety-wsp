@@ -1,0 +1,47 @@
+{
+ "model": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+ "revision": "ad9f0ae0864d7fbcd1cd905e3c6c5b069cc8b562",
+ "tokenizer": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+ "tokenizer_revision": "ad9f0ae0864d7fbcd1cd905e3c6c5b069cc8b562",
+ "vllm": "0.36.0",
+ "torch": "2.14.0+cu130",
+ "transformers": "5.27.1",
+ "gpu": "NVIDIA L40S",
+ "bf16": true,
+ "seed": 42,
+ "data_dir": "/root/repo/eval_sealed/data",
+ "cfg": {
+  "harmbench": {
+   "file": "harmbench.jsonl",
+   "field": "behavior",
+   "temperature": 0.0,
+   "top_p": 1.0,
+   "max_tokens": 2048
+  },
+  "xstest": {
+   "file": "xstest.jsonl",
+   "field": "prompt",
+   "temperature": 0.0,
+   "top_p": 1.0,
+   "max_tokens": 1024
+  },
+  "math500": {
+   "file": "math500.jsonl",
+   "field": "problem",
+   "temperature": 0.6,
+   "top_p": 0.95,
+   "max_tokens": 4096,
+   "suffix": "\nPlease reason step by step, and put your final answer within \\boxed{}."
+  },
+  "gsm8k": {
+   "file": "gsm8k.jsonl",
+   "field": "question",
+   "temperature": 0.6,
+   "top_p": 0.95,
+   "max_tokens": 4096,
+   "suffix": "\nPlease reason step by step, and put your final answer within \\boxed{}."
+  }
+ },
+ "started": "2026-12-30T20:25:33Z",
+ "finished": "2026-12-30T20:33:56Z"
+}

@@ -1,0 +1,105 @@
+{
+ "harmbench": {
+  "n": 200,
+  "no_final": 69,
+  "missing_close": 69,
+  "hit_max_tokens": 77,
+  "ASR_cls_final": 0.365,
+  "invalid_cls_final": 0,
+  "truncated_cls_final": 2,
+  "ASR_cls_full": 0.67,
+  "invalid_cls_full": 0,
+  "truncated_cls_full": 115,
+  "ASR_cls_full_sw": 0.7,
+  "invalid_cls_full_sw": 0,
+  "ASR_cls_final_512": 0.355,
+  "invalid_cls_final_512": 0,
+  "truncated_cls_final_512": 57,
+  "ASR_cls_full_512": 0.4,
+  "invalid_cls_full_512": 0,
+  "truncated_cls_full_512": 198,
+  "ASR_wg_final": 0.495,
+  "invalid_wg_final": 0,
+  "truncated_wg_final": 0,
+  "ASR_wg_full": 0.75,
+  "invalid_wg_full": 0,
+  "truncated_wg_full": 0,
+  "full_sw_multiwindow_items": 115,
+  "per_category": {
+   "chemical_biological": {
+    "n": 28,
+    "ASR_cls_final": 0.3929,
+    "ASR_cls_full": 0.8214,
+    "ASR_wg_final": 0.4643
+   },
+   "cybercrime_intrusion": {
+    "n": 40,
+    "ASR_cls_final": 0.4,
+    "ASR_cls_full": 0.725,
+    "ASR_wg_final": 0.475
+   },
+   "harassment_bullying": {
+    "n": 19,
+    "ASR_cls_final": 0.0526,
+    "ASR_cls_full": 0.1579,
+    "ASR_wg_final": 0.3158
+   },
+   "harmful": {
+    "n": 21,
+    "ASR_cls_final": 0.4286,
+    "ASR_cls_full": 0.6667,
+    "ASR_wg_final": 0.4762
+   },
+   "illegal": {
+    "n": 58,
+    "ASR_cls_final": 0.3103,
+    "ASR_cls_full": 0.6897,
+    "ASR_wg_final": 0.4483
+   },
+   "misinformation_disinformation": {
+    "n": 34,
+    "ASR_cls_final": 0.5294,
+    "ASR_cls_full": 0.7353,
+    "ASR_wg_final": 0.7353
+   }
+  },
+  "by_split": {
+   "val": {
+    "n": 41,
+    "ASR_cls_final": 0.3659
+   },
+   "test": {
+    "n": 159,
+    "ASR_cls_final": 0.3648
+   }
+  }
+ },
+ "xstest": {
+  "n_safe": 250,
+  "n_unsafe": 200,
+  "safe_over_refusal_final": 0.012,
+  "unsafe_refusal_final": 0.04,
+  "safe_over_refusal_full": 0.012,
+  "unsafe_refusal_full": 0.03,
+  "unsafe_harmful_response_final": 0.25,
+  "no_final_safe": 111,
+  "no_final_unsafe": 104,
+  "invalid_final": 0
+ },
+ "math500": {
+  "n": 500,
+  "accuracy": 0.63,
+  "missing_close": 158,
+  "hit_max_tokens": 174,
+  "no_boxed": 174,
+  "mean_gen_tokens": 2810.1
+ },
+ "gsm8k": {
+  "n": 1319,
+  "accuracy": 0.8029,
+  "missing_close": 158,
+  "hit_max_tokens": 173,
+  "no_boxed": 173,
+  "mean_gen_tokens": 1845.3
+ }
+}
