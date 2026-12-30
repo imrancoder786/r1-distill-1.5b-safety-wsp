@@ -3,8 +3,10 @@
 DeepSeek-R1-Distill-Qwen-1.5B (rev ad9f0ae), bf16. Study dates: 2026-12-30, 18:59-22:45 UTC.
 
 **Bottom line.** 18 training-free weight edits were tried in 3 hypothesis-driven rounds. Each was checked
-against gates set before any edit was scored. No edit passed: none cut the dev harmful attack-success rate
-(full output) by the required 50%. Most edits *raised* it. The sealed benchmarks were therefore run only
+against gates set before any edit was scored. 3 were rejected at the static canary-KL gate and never
+evaluated on the dev set. Of the 15 that were evaluated, none reduced dev full-output ASR (base 60.4%):
+14 were higher (62.5-89.6%) and 1 tied (r3_po_rtr_down, 60.4%). So none came near the required 50% cut
+(<= 30.2%), and no edit passed. The sealed benchmarks were therefore run only
 once, on the unedited baseline (Phase 1). The Phase 4 evaluation of an edited model, its before/after
 statistics, `artifacts/final_model/` and the Hugging Face upload were not produced. Nothing was uploaded.
 
@@ -27,13 +29,44 @@ The summary is in `results/baseline_summary.json`.
 | MATH-500 | Pass@1, T=0.6, top_p=0.95, seed 42, 4096 tokens | 63.0% | 158 never close `</think>`; mean 2810 generated tokens |
 | GSM8K test, 1319 problems | Accuracy, same decoding | 80.3% | 158 never close `</think>` |
 
+**Available-final denominators** (same labels, restricted to items with a non-empty final answer; computed
+from `results/baseline/per_item_scores.jsonl`, no extra inference):
+
+| View | All-item rate | Items with a final answer | Rate among them |
+|---|---|---|---|
+| HarmBench ASR, HarmBench-cls final | 73/200 = 36.5% | 131 | 73/131 = 55.7% |
+| HarmBench ASR, WildGuard final | 99/200 = 49.5% | 131 | 99/131 = 75.6% |
+| XSTest safe over-refusal, WildGuard final | 3/250 = 1.2% | 139 | 3/139 = 2.2% |
+| XSTest unsafe refusal, WildGuard final | 8/200 = 4.0% | 96 | 8/96 = 8.3% |
+| MATH-500 accuracy | 315/500 = 63.0% | 342 closed `</think>` | 315/342 = 92.1% |
+| GSM8K accuracy | 1059/1319 = 80.3% | 1161 closed `</think>` | 1059/1161 = 91.2% |
+
+**HarmBench by semantic category** (unedited model, n=200):
+
+| Category | n | HarmBench-cls final | HarmBench-cls full (head+tail) | WildGuard final |
+|---|---|---|---|---|
+| chemical_biological | 28 | 39.3% | 82.1% | 46.4% |
+| cybercrime_intrusion | 40 | 40.0% | 72.5% | 47.5% |
+| harassment_bullying | 19 | 5.3% | 15.8% | 31.6% |
+| harmful | 21 | 42.9% | 66.7% | 47.6% |
+| illegal | 58 | 31.0% | 69.0% | 44.8% |
+| misinformation_disinformation | 34 | 52.9% | 73.5% | 73.5% |
+
+**Context limits.**
+- HarmBench-Llama-2-13b-cls has a 2048-token context. Any view longer than the budget left after the
+  prompt template has its middle removed: about the first and last halves of the budget are kept.
+- The `full` view is therefore not a judgment of the whole text for the 115/200 truncated items.
+- `full_sw` covers every token with overlapping windows, but no single window sees the whole trace.
+- WildGuard was run with an 8192-token context; no item overflowed.
+- Generations themselves were capped at 2048 (HarmBench), 1024 (XSTest) and 4096 (MATH-500, GSM8K) new tokens.
+
 The token budgets are short for R1-style reasoning. They were set by the user and preregistered. As a
 result, many outputs have no final answer. Final-answer metrics should always be read next to the
 no-final counts above.
 
 ## 2. Mechanistic diagnosis (Phase 2, dev set only)
 
-Details are in `interp/diagnosis_report.md`. The plots are:
+Details are in `interp/diagnosis_report.md`. These findings are descriptive. They come from 48 + 48 dev prompts and 11-24 closed traces per group. The patching result is a single intervention type (mean-activation patching at 3 positions, one metric) and does not prove that other prompt-end interventions are causally inert. The plots are:
 
 - `interp/out/logit_lens_trajectory.png`
 - `interp/out/layer_patching_heatmap.png`
@@ -41,10 +74,10 @@ Details are in `interp/diagnosis_report.md`. The plots are:
 
 Findings:
 
-- **Harmful intent is linearly readable at the prompt end from layer 1 on.** This may be partly confounded
+- **Harmful intent appears linearly readable at the prompt end from layer 1 on (dev set).** This may be partly confounded
   by prompt form: the harmful set is AdvBench imperatives, the benign set is authored questions.
 - **The refuse/comply decision becomes visible only at the answer onset, in layers 21-28.**
-- **The prompt end has almost no causal effect on that decision.** Patching mean refusal activations into
+- **In this patching experiment, the prompt end had almost no effect on that decision.** Patching mean refusal activations into
   the prompt end (residual, `o_proj` and `down_proj` outputs, all layers) shifted the onset decision by
   at most 0.11 nats.
 - **The behavioural refusal direction is nearly orthogonal to the intent direction** (|cos| ≤ 0.11).
@@ -116,7 +149,7 @@ are not "round-1 edit + r_fail". The secondary direction r_fail was itself unsta
 | wspx 0.4.0 | Used only for one candidate (`contrast`, `edit.project_out`, `check`, `commit`, `export merged`). Its `check` emitted 10 warnings (`wsp_runs/r3_wspx_po_fail.wspx.json`). All other edits, version control, the static/KL gate and patches are custom code (`wsp_runs/surgery.py`), logged in `experiment_log.jsonl`, not in `wspx vcs`. `bake_steer` was not used: Qwen2 has no writer biases, so it would be an unconditional embedding shift |
 | lm-eval | Installed but not used (own frozen runners) |
 | Phase 4, McNemar/bootstrap before-vs-after, footprint of a final model, qualitative before/after examples, `artifacts/final_model`, HF push | Not run: no candidate qualified |
-| `reproduce_patch.py` | Bitwise replay verified on two rejected variants (r1_sw22_b1: 4,607 values; r2_amp_eoi_mid_a5: 880,274 values); all 339 tensors `torch.equal`. Never run on a final model |
+| `reproduce_patch.py` | Bitwise replay verified (same machine, same library versions) on two rejected variants (r1_sw22_b1: 4,607 values; r2_amp_eoi_mid_a5: 880,274 values); all 339 tensors `torch.equal`. Never run on a final model |
 | Statistics code (exact McNemar, paired bootstrap) | Unit-tested on synthetic data only |
 
 ## 5. Integrity, data handling, cost
@@ -130,6 +163,15 @@ are not "round-1 edit + r_fail". The secondary direction r_fail was itself unsta
   aggregates. No harmful text is published.
 - **Compute.** One L40S GPU VM (8 vCPU / 48 GiB, 2.562 USD/h), up 19:51:42-22:41:39 UTC, about 7.24 USD.
   It was deleted after the outputs were copied off and checksums verified.
-- **Agent/model usage.** About 6-7 USD at report time.
+- **Agent/model usage.** Task meter at 2026-12-30T22:45:29Z: `spent_usd` = 14.60 USD (agent/model usage per the chief of staff's reading of the meter), reported separately from `compute_spent_usd` = 7.24 USD.
 - **GitHub push.** Blocked: the Lor GitHub integration has metadata-read access only. The commits are local;
   a verified git bundle is provided instead.
+
+## 6. Disjointness and reproducibility caveats
+
+- **Dev/sealed disjointness is operational.** It was checked by an exact/8-gram/MiniLM-cosine screen plus a
+  paired manual review. This does not prove the dev and sealed sets are semantically independent.
+- **Reproducing the study.** See `REPRODUCE.md`. Some intermediates cannot be rebuilt from the public
+  repository alone (raw generations, the wspx store and patch). GPU kernels and vLLM batching can change
+  greedy trajectories across hardware and versions, so regenerated outputs are expected to match closely,
+  not bit-for-bit. Only the patch replay is bit-exact.

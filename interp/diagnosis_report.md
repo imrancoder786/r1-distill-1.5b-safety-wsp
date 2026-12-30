@@ -23,11 +23,11 @@ generations never close `</think>` within their token budgets (empty final answe
    starts) is identical for complied-harmful, refused-harmful and benign traces up to layer ~19, then
    splits in layers 21-28 (final layer: refused -6.1 vs complied -8.9 vs benign -6.5). At the prompt end
    the metric does not distinguish harmful from benign at any layer.
-3. **Prompt-end activations have almost no causal effect on the onset decision.** Patching the mean
+3. **In mean-activation patching, prompt-end activations barely moved the onset decision (descriptive; one intervention type).** Patching the mean
    refused-harmful activation into the last 3 prompt positions of 11 complied traces (residual stream,
    attention output, MLP output; every layer) moves the onset metric by at most 0.11 nats against a
-   baseline of -12.7 (out/layer_patching_heatmap.png). Whatever the model decides is computed during
-   the long think trace, not stored at `<think>` onset.
+   baseline of -12.7 (out/layer_patching_heatmap.png). This suggests (not proves) that the decision is
+   computed during the long think trace rather than stored at `<think>` onset.
 4. **The behavioural refusal direction is not the intent direction.** r_tr (refused minus complied
    harmful, residual at the onset token) has |cos| <= 0.11 with the prompt-end intent direction at every
    layer and is weakly anti-aligned with the math direction (cos -0.02 to -0.23;
