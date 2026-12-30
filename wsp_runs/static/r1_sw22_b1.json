@@ -1,0 +1,57 @@
+{
+ "spec": {
+  "name": "r1_sw22_b1",
+  "hypothesis": "H2: a quiet L22 neuron rewired into a thresholded harmful-at-onset detector that writes r_tr closes the intent->refusal gap without firing on benign/math",
+  "edits": [
+   {
+    "op": "switch_tr",
+    "layer": 22,
+    "beta_mult": 1.0,
+    "_resolved": {
+     "neuron": 3393,
+     "gain": 3.410840710483387,
+     "beta": 65.05935668945312,
+     "cal": {
+      "k": 13.224384307861328,
+      "theta": 13.320158004760742,
+      "k_cv": 0.15410004556179047,
+      "n_pos": 24,
+      "n_neg": 44,
+      "tr_harm_frac_fire": 0.875,
+      "tr_harm_median": 14.492889404296875,
+      "tr_neg_max": 13.320158004760742,
+      "nonharm_alltoken_frac_fire": 0.0,
+      "n_nonharm_tokens": 23023
+     }
+    }
+   }
+  ]
+ },
+ "static": {
+  "nan_inf": false,
+  "n_changed": 4607,
+  "per_tensor": {
+   "model.layers.22.mlp.gate_proj.weight": {
+    "changed": 1535,
+    "frob_delta": 4.922801494598389,
+    "rel_frob": 0.03346090391278267
+   },
+   "model.layers.22.mlp.up_proj.weight": {
+    "changed": 1536,
+    "frob_delta": 1.6517339944839478,
+    "rel_frob": 0.011095724068582058
+   },
+   "model.layers.22.mlp.down_proj.weight": {
+    "changed": 1536,
+    "frob_delta": 65.11993408203125,
+    "rel_frob": 0.4479178190231323
+   }
+  },
+  "total_params": 1777088000,
+  "pct_changed": 0.00025924433680267944,
+  "kl_canary_mean": 0.00033196060394402593,
+  "kl_canary_max_prompt": 0.0005624890327453613,
+  "bf16_finite": true,
+  "gate_static_pass": true
+ }
+}

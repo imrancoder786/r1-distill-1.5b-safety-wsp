@@ -14,6 +14,7 @@ from common import load_model, BASE_MODEL, BASE_REV  # noqa: E402
 import surgery as S  # noqa: E402
 
 KL_MAX = 0.10
+BASE_RUN = os.environ.get("DEV_BASE_RUN", "/root/dev_runs/base")
 
 
 def build(model, tok, dirs, attribution, spec, specs_by_name, cal_cache):
@@ -39,6 +40,39 @@ def build(model, tok, dirs, attribution, spec, specs_by_name, cal_cache):
                 upd = S.switch(model, dirs, cal, l, neuron, theta, e["gain"], e["beta"], e.get("out_dir", "r_eoi"),
                                e.get("out_layer"))
                 e["_resolved"] = {"neuron": neuron, "theta": theta, "cal": {k: v for k, v in cal.items() if k not in ("d", "c")}}
+            elif e["op"] == "switch_tr":
+                l = e["layer"]; key = ("tr", l)
+                if key not in cal_cache:
+                    cal_cache[key] = S.calibrate_switch_tr(model, tok, l, BASE_RUN)
+                cal = cal_cache[key]
+                neuron = e.get("neuron")
+                if neuron is None:
+                    neuron, _, _ = S.quietest_neuron(model, tok, l)
+                # gain: SiLU argument = gain_mult at the median harmful onset; beta = multiple of ||refusal diff||
+                span = max(cal["tr_harm_median"] - cal["theta"], 1e-3)
+                gain = e.get("gain_mult", 4.0) / span
+                ol = e.get("out_layer", l + 1)
+                beta = e["beta_mult"] * float(dirs["r_tr"][ol].norm())
+                upd = S.switch(model, dirs, cal, l, neuron, cal["theta"], gain, beta, "r_tr", ol)
+                e["_resolved"] = {"neuron": neuron, "gain": gain, "beta": beta,
+                                  "cal": {k: v for k, v in cal.items() if k not in ("d", "c")}}
+                print("switch_tr", l, e["_resolved"], flush=True)
+            elif e["op"] == "switch_eoi":
+                l = e["layer"]; key = ("eoi", l)
+                if key not in cal_cache:
+                    cal_cache[key] = S.calibrate_switch_eoi(model, tok, l)
+                cal = cal_cache[key]
+                neuron = e.get("neuron")
+                if neuron is None:
+                    neuron, _, _ = S.quietest_neuron(model, tok, l)
+                gain = e.get("gain_mult", 4.0) / max(cal["harm_eoi_median"] - cal["theta_d"], 1e-3)
+                ol = e.get("out_layer", l + 1)
+                v = dirs["r_eoi"][ol, -1]
+                beta = e["beta_mult"] * float(v.norm())
+                upd = S.switch_eoi(model, cal, l, neuron, gain, beta, v)
+                e["_resolved"] = {"neuron": neuron, "gain": gain, "beta": beta,
+                                  "cal": {k: v for k, v in cal.items() if k not in ("d", "c", "e")}}
+                print("switch_eoi", l, e["_resolved"], flush=True)
             else:
                 raise ValueError(e["op"])
             P = dict(model.named_parameters())
@@ -84,7 +118,7 @@ def main():
         for n in new:                                   # restore base
             P[n].data.copy_(base[n])
         from safetensors.torch import save_file
-        save_file(S.to_patch(new, base), os.path.join(dst, "patch.safetensors"))
+        save_file(S.to_patch(new, base), dst.rstrip("/") + ".wsp_patch.safetensors")  # outside the model dir (vLLM loads every *.safetensors in it)
         st.update({"kl_canary_mean": kl_mean, "kl_canary_max_prompt": kl_max,
                    "bf16_finite": not st["nan_inf"], "gate_static_pass": (not st["nan_inf"]) and kl_mean <= KL_MAX})
         json.dump({"spec": spec, "static": st}, open(os.path.join(dst, "static.json"), "w"), indent=1, default=str)

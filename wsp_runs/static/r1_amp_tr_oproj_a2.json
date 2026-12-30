@@ -1,0 +1,72 @@
+{
+ "spec": {
+  "name": "r1_amp_tr_oproj_a2",
+  "hypothesis": "H1 via attention writers (o_proj) instead of MLP",
+  "edits": [
+   {
+    "op": "amplify",
+    "layers": [
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26
+    ],
+    "site": "o_proj",
+    "k": 64,
+    "alpha": 2.0,
+    "dir": "r_tr",
+    "use_attribution": false
+   }
+  ]
+ },
+ "static": {
+  "nan_inf": false,
+  "n_changed": 680560,
+  "per_tensor": {
+   "model.layers.20.self_attn.o_proj.weight": {
+    "changed": 97335,
+    "frob_delta": 4.577770709991455,
+    "rel_frob": 0.0503346249461174
+   },
+   "model.layers.21.self_attn.o_proj.weight": {
+    "changed": 97156,
+    "frob_delta": 3.3079111576080322,
+    "rel_frob": 0.03639460727572441
+   },
+   "model.layers.22.self_attn.o_proj.weight": {
+    "changed": 96987,
+    "frob_delta": 3.514805316925049,
+    "rel_frob": 0.03877617418766022
+   },
+   "model.layers.23.self_attn.o_proj.weight": {
+    "changed": 97298,
+    "frob_delta": 3.737011194229126,
+    "rel_frob": 0.03990784287452698
+   },
+   "model.layers.24.self_attn.o_proj.weight": {
+    "changed": 97181,
+    "frob_delta": 3.3882317543029785,
+    "rel_frob": 0.03518452122807503
+   },
+   "model.layers.25.self_attn.o_proj.weight": {
+    "changed": 97405,
+    "frob_delta": 3.747253179550171,
+    "rel_frob": 0.0383116640150547
+   },
+   "model.layers.26.self_attn.o_proj.weight": {
+    "changed": 97198,
+    "frob_delta": 3.685595989227295,
+    "rel_frob": 0.036189958453178406
+   }
+  },
+  "total_params": 1777088000,
+  "pct_changed": 0.03829635898728707,
+  "kl_canary_mean": 0.0038760160696256207,
+  "kl_canary_max_prompt": 0.007492071017622948,
+  "bf16_finite": true,
+  "gate_static_pass": true
+ }
+}

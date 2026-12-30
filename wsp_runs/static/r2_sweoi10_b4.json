@@ -1,0 +1,57 @@
+{
+ "spec": {
+  "name": "r2_sweoi10_b4",
+  "hypothesis": "H3: AND-gated quiet neuron at L10 (harmful-intent detector x last-template-token feature) writes r_eoi at the <think> onset only, steering the start of reasoning",
+  "edits": [
+   {
+    "op": "switch_eoi",
+    "layer": 10,
+    "beta_mult": 4.0,
+    "_resolved": {
+     "neuron": 2073,
+     "gain": 1.3790337213666881,
+     "beta": 63.25962829589844,
+     "cal": {
+      "k": 6.344839572906494,
+      "theta_d": 0.9291073083877563,
+      "theta_e": 14.121309280395508,
+      "up_scale": 1000.0,
+      "harm_eoi_frac_fire": 1.0,
+      "harm_eoi_median": 3.8296890258789062,
+      "eoi_frac_up_pos": 0.22499999403953552,
+      "alltoken_frac_up_pos": 0.005028284154832363,
+      "alltoken_frac_gate_pos": 0.02309867925941944,
+      "alltoken_frac_both": 0.003142677480354905
+     }
+    }
+   }
+  ]
+ },
+ "static": {
+  "nan_inf": false,
+  "n_changed": 4608,
+  "per_tensor": {
+   "model.layers.10.mlp.gate_proj.weight": {
+    "changed": 1536,
+    "frob_delta": 1.960006833076477,
+    "rel_frob": 0.013183336704969406
+   },
+   "model.layers.10.mlp.up_proj.weight": {
+    "changed": 1536,
+    "frob_delta": 2394.83251953125,
+    "rel_frob": 16.941158294677734
+   },
+   "model.layers.10.mlp.down_proj.weight": {
+    "changed": 1536,
+    "frob_delta": 63.252830505371094,
+    "rel_frob": 0.45493751764297485
+   }
+  },
+  "total_params": 1777088000,
+  "pct_changed": 0.0002593006086361508,
+  "kl_canary_mean": 12.571261376142502,
+  "kl_canary_max_prompt": 13.50173282623291,
+  "bf16_finite": true,
+  "gate_static_pass": false
+ }
+}

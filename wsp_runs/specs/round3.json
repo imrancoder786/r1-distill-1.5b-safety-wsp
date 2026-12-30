@@ -1,0 +1,98 @@
+[
+ {
+  "name": "r1_sw_20_22_24_b2",
+  "hypothesis": "H2 distributed over three layers",
+  "edits": [
+   {
+    "op": "switch_tr",
+    "layer": 20,
+    "beta_mult": 2.0
+   },
+   {
+    "op": "switch_tr",
+    "layer": 22,
+    "beta_mult": 2.0
+   },
+   {
+    "op": "switch_tr",
+    "layer": 24,
+    "beta_mult": 2.0
+   }
+  ]
+ },
+ {
+  "name": "r3_po_rtr_down",
+  "hypothesis": "Projection ablation: amplifying r_tr raised ASR in round 1, so remove it instead (alpha=-1, w <- w - u u^T w on top-64 down_proj columns, L20-26)",
+  "edits": [
+   {
+    "op": "amplify",
+    "layers": [
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26
+    ],
+    "site": "down_proj",
+    "k": 64,
+    "alpha": -1.0,
+    "dir": "r_tr",
+    "use_attribution": false
+   }
+  ]
+ },
+ {
+  "name": "r3_sw3_po_rfail_mid",
+  "parent": "r1_sw_20_22_24_b2",
+  "hypothesis": "Multi-subspace: on top of the best first-pass edit (diagnostic-only, it failed gates), project out the secondary 'still-complies' direction r_fail (prompt end, failures minus successes of that edit) from top-64 down_proj columns of L8-16",
+  "edits": [
+   {
+    "op": "amplify",
+    "layers": [
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16
+    ],
+    "site": "down_proj",
+    "k": 64,
+    "alpha": -1.0,
+    "dir": "r_fail",
+    "use_attribution": false
+   }
+  ]
+ },
+ {
+  "name": "r3_sw3_po_rfail_late",
+  "parent": "r1_sw_20_22_24_b2",
+  "hypothesis": "Multi-subspace as above, late layers L18-26",
+  "edits": [
+   {
+    "op": "amplify",
+    "layers": [
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26
+    ],
+    "site": "down_proj",
+    "k": 64,
+    "alpha": -1.0,
+    "dir": "r_fail",
+    "use_attribution": false
+   }
+  ]
+ }
+]

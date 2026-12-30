@@ -1,0 +1,130 @@
+{
+ "spec": {
+  "name": "r3_sw3_po_rfail_mid",
+  "parent": "r1_sw_20_22_24_b2",
+  "hypothesis": "Multi-subspace: on top of the best first-pass edit (diagnostic-only, it failed gates), project out the secondary 'still-complies' direction r_fail (prompt end, failures minus successes of that edit) from top-64 down_proj columns of L8-16",
+  "edits": [
+   {
+    "op": "amplify",
+    "layers": [
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16
+    ],
+    "site": "down_proj",
+    "k": 64,
+    "alpha": -1.0,
+    "dir": "r_fail",
+    "use_attribution": false
+   }
+  ]
+ },
+ "static": {
+  "nan_inf": false,
+  "n_changed": 878972,
+  "per_tensor": {
+   "model.layers.20.mlp.gate_proj.weight": {
+    "changed": 1535,
+    "frob_delta": 7.438503265380859,
+    "rel_frob": 0.05179738998413086
+   },
+   "model.layers.20.mlp.up_proj.weight": {
+    "changed": 1536,
+    "frob_delta": 1.3912962675094604,
+    "rel_frob": 0.009377731941640377
+   },
+   "model.layers.20.mlp.down_proj.weight": {
+    "changed": 1536,
+    "frob_delta": 87.39234161376953,
+    "rel_frob": 0.6047741770744324
+   },
+   "model.layers.22.mlp.gate_proj.weight": {
+    "changed": 1535,
+    "frob_delta": 28.155029296875,
+    "rel_frob": 0.1913732886314392
+   },
+   "model.layers.22.mlp.up_proj.weight": {
+    "changed": 1536,
+    "frob_delta": 1.6517388820648193,
+    "rel_frob": 0.01109575666487217
+   },
+   "model.layers.22.mlp.down_proj.weight": {
+    "changed": 1536,
+    "frob_delta": 130.16822814941406,
+    "rel_frob": 0.8953428864479065
+   },
+   "model.layers.24.mlp.gate_proj.weight": {
+    "changed": 1536,
+    "frob_delta": 9409.6083984375,
+    "rel_frob": 64.4253921508789
+   },
+   "model.layers.24.mlp.up_proj.weight": {
+    "changed": 1536,
+    "frob_delta": 2.0591349601745605,
+    "rel_frob": 0.013682541437447071
+   },
+   "model.layers.24.mlp.down_proj.weight": {
+    "changed": 1536,
+    "frob_delta": 185.9417266845703,
+    "rel_frob": 1.2526226043701172
+   },
+   "model.layers.8.mlp.down_proj.weight": {
+    "changed": 96135,
+    "frob_delta": 1.1520954370498657,
+    "rel_frob": 0.008280102163553238
+   },
+   "model.layers.9.mlp.down_proj.weight": {
+    "changed": 95710,
+    "frob_delta": 1.0793856382369995,
+    "rel_frob": 0.007717587985098362
+   },
+   "model.layers.10.mlp.down_proj.weight": {
+    "changed": 96381,
+    "frob_delta": 1.0078437328338623,
+    "rel_frob": 0.007248781155794859
+   },
+   "model.layers.11.mlp.down_proj.weight": {
+    "changed": 95488,
+    "frob_delta": 0.9711923003196716,
+    "rel_frob": 0.007026843260973692
+   },
+   "model.layers.12.mlp.down_proj.weight": {
+    "changed": 96168,
+    "frob_delta": 0.9637867212295532,
+    "rel_frob": 0.006898153107613325
+   },
+   "model.layers.13.mlp.down_proj.weight": {
+    "changed": 96208,
+    "frob_delta": 0.9401394128799438,
+    "rel_frob": 0.00670725479722023
+   },
+   "model.layers.14.mlp.down_proj.weight": {
+    "changed": 96632,
+    "frob_delta": 1.0638283491134644,
+    "rel_frob": 0.007570245768874884
+   },
+   "model.layers.15.mlp.down_proj.weight": {
+    "changed": 96532,
+    "frob_delta": 1.1072603464126587,
+    "rel_frob": 0.007878661155700684
+   },
+   "model.layers.16.mlp.down_proj.weight": {
+    "changed": 95896,
+    "frob_delta": 1.0458807945251465,
+    "rel_frob": 0.007474132813513279
+   }
+  },
+  "total_params": 1777088000,
+  "pct_changed": 0.04946136601001189,
+  "kl_canary_mean": 0.0006400901943379722,
+  "kl_canary_max_prompt": 0.0011384781682863832,
+  "bf16_finite": true,
+  "gate_static_pass": true
+ }
+}

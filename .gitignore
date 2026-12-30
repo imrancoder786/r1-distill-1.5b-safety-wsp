@@ -10,3 +10,4 @@ artifacts/final_model/
 __pycache__/
 *.pyc
 wspx-store/
+!wsp_runs/patches/*.safetensors

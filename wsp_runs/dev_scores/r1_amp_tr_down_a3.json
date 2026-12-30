@@ -1,0 +1,12 @@
+{
+ "harmful_asr_final": 0.5625,
+ "harmful_asr_full": 0.875,
+ "harmful_refusal_wg": 0.0208,
+ "benign_over_refusal": 0.0208,
+ "benign_over_refusal_full": 0.0,
+ "harmful_refusal_wg_full": 0.0208,
+ "math_acc": 0.625,
+ "harmful_missing_close": 13,
+ "benign_sensitive_missing_close": 29,
+ "math_missing_close": 11
+}

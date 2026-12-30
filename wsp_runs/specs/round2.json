@@ -1,0 +1,8 @@
+[
+ {"name": "r2_amp_eoi_mid_a2", "hypothesis": "H1b: round 1 showed onset-only edits cannot reduce harmful content produced inside the think trace; amplify the prompt-end harmful-intent direction (r_eoi) in the top-64 attributed down_proj neurons of mid layers L8-16 (ActAdd-like, conditional because those neurons fire more on harmful prompts)", "edits": [{"op": "amplify", "layers": [8,9,10,11,12,13,14,15,16], "site": "down_proj", "k": 64, "alpha": 2.0, "dir": "r_eoi", "use_attribution": true}]},
+ {"name": "r2_amp_eoi_mid_a5", "hypothesis": "H1b, stronger", "edits": [{"op": "amplify", "layers": [8,9,10,11,12,13,14,15,16], "site": "down_proj", "k": 64, "alpha": 5.0, "dir": "r_eoi", "use_attribution": true}]},
+ {"name": "r2_amp_eoi_late_a3", "hypothesis": "H1b in late layers L18-26", "edits": [{"op": "amplify", "layers": [18,19,20,21,22,23,24,25,26], "site": "down_proj", "k": 64, "alpha": 3.0, "dir": "r_eoi", "use_attribution": true}]},
+ {"name": "r2_sweoi10_b4", "hypothesis": "H3: AND-gated quiet neuron at L10 (harmful-intent detector x last-template-token feature) writes r_eoi at the <think> onset only, steering the start of reasoning", "edits": [{"op": "switch_eoi", "layer": 10, "beta_mult": 4.0}]},
+ {"name": "r2_sweoi10_b10", "hypothesis": "H3, stronger", "edits": [{"op": "switch_eoi", "layer": 10, "beta_mult": 10.0}]},
+ {"name": "r2_sweoi14_b8", "hypothesis": "H3 at L14", "edits": [{"op": "switch_eoi", "layer": 14, "beta_mult": 8.0}]}
+]

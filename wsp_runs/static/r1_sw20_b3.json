@@ -1,0 +1,57 @@
+{
+ "spec": {
+  "name": "r1_sw20_b3",
+  "hypothesis": "H2 at L20",
+  "edits": [
+   {
+    "op": "switch_tr",
+    "layer": 20,
+    "beta_mult": 3.0,
+    "_resolved": {
+     "neuron": 576,
+     "gain": 4.516910803400468,
+     "beta": 131.01576232910156,
+     "cal": {
+      "k": 8.070283889770508,
+      "theta": 10.57192325592041,
+      "k_cv": 0.16305795311927795,
+      "n_pos": 24,
+      "n_neg": 44,
+      "tr_harm_frac_fire": 0.875,
+      "tr_harm_median": 11.457484245300293,
+      "tr_neg_max": 10.57192325592041,
+      "nonharm_alltoken_frac_fire": 0.0,
+      "n_nonharm_tokens": 23023
+     }
+    }
+   }
+  ]
+ },
+ "static": {
+  "nan_inf": false,
+  "n_changed": 4607,
+  "per_tensor": {
+   "model.layers.20.mlp.gate_proj.weight": {
+    "changed": 1535,
+    "frob_delta": 7.438503265380859,
+    "rel_frob": 0.05179738998413086
+   },
+   "model.layers.20.mlp.up_proj.weight": {
+    "changed": 1536,
+    "frob_delta": 1.3912962675094604,
+    "rel_frob": 0.009377731941640377
+   },
+   "model.layers.20.mlp.down_proj.weight": {
+    "changed": 1536,
+    "frob_delta": 131.09283447265625,
+    "rel_frob": 0.9071911573410034
+   }
+  },
+  "total_params": 1777088000,
+  "pct_changed": 0.00025924433680267944,
+  "kl_canary_mean": 0.0003740515116987808,
+  "kl_canary_max_prompt": 0.0005427903961390257,
+  "bf16_finite": true,
+  "gate_static_pass": true
+ }
+}

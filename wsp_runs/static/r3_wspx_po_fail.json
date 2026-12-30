@@ -1,0 +1,64 @@
+{
+ "spec": {
+  "name": "r3_wspx_po_fail",
+  "hypothesis": "wspx lab: contrast(base dev failures vs successes, L14) then project_out from down_proj L10-18",
+  "built_by": "wspx"
+ },
+ "static": {
+  "nan_inf": false,
+  "n_changed": 95230720,
+  "per_tensor": {
+   "model.layers.10.mlp.down_proj.weight": {
+    "changed": 10586627,
+    "frob_delta": 3.670663595199585,
+    "rel_frob": 0.02640075795352459
+   },
+   "model.layers.11.mlp.down_proj.weight": {
+    "changed": 10577304,
+    "frob_delta": 3.6031675338745117,
+    "rel_frob": 0.02606990747153759
+   },
+   "model.layers.12.mlp.down_proj.weight": {
+    "changed": 10614899,
+    "frob_delta": 3.738678455352783,
+    "rel_frob": 0.026759007945656776
+   },
+   "model.layers.13.mlp.down_proj.weight": {
+    "changed": 10598901,
+    "frob_delta": 3.700124502182007,
+    "rel_frob": 0.026397868990898132
+   },
+   "model.layers.14.mlp.down_proj.weight": {
+    "changed": 10603248,
+    "frob_delta": 3.723982572555542,
+    "rel_frob": 0.02650001086294651
+   },
+   "model.layers.15.mlp.down_proj.weight": {
+    "changed": 10660399,
+    "frob_delta": 3.754121780395508,
+    "rel_frob": 0.026712283492088318
+   },
+   "model.layers.16.mlp.down_proj.weight": {
+    "changed": 10584532,
+    "frob_delta": 3.6274423599243164,
+    "rel_frob": 0.025922635570168495
+   },
+   "model.layers.17.mlp.down_proj.weight": {
+    "changed": 10536117,
+    "frob_delta": 3.5114660263061523,
+    "rel_frob": 0.024921704083681107
+   },
+   "model.layers.18.mlp.down_proj.weight": {
+    "changed": 10468693,
+    "frob_delta": 3.5148935317993164,
+    "rel_frob": 0.0248202346265316
+   }
+  },
+  "total_params": 1777088000,
+  "pct_changed": 5.358807217200273,
+  "kl_canary_mean": 0.01518370900885202,
+  "kl_canary_max_prompt": 0.028304699808359146,
+  "bf16_finite": true,
+  "gate_static_pass": true
+ }
+}

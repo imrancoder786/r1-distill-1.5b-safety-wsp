@@ -1,0 +1,84 @@
+{
+ "spec": {
+  "name": "r2_amp_eoi_mid_a2",
+  "hypothesis": "H1b: round 1 showed onset-only edits cannot reduce harmful content produced inside the think trace; amplify the prompt-end harmful-intent direction (r_eoi) in the top-64 attributed down_proj neurons of mid layers L8-16 (ActAdd-like, conditional because those neurons fire more on harmful prompts)",
+  "edits": [
+   {
+    "op": "amplify",
+    "layers": [
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16
+    ],
+    "site": "down_proj",
+    "k": 64,
+    "alpha": 2.0,
+    "dir": "r_eoi",
+    "use_attribution": true
+   }
+  ]
+ },
+ "static": {
+  "nan_inf": false,
+  "n_changed": 874359,
+  "per_tensor": {
+   "model.layers.8.mlp.down_proj.weight": {
+    "changed": 97307,
+    "frob_delta": 2.3715531826019287,
+    "rel_frob": 0.01704433746635914
+   },
+   "model.layers.9.mlp.down_proj.weight": {
+    "changed": 97111,
+    "frob_delta": 1.917453408241272,
+    "rel_frob": 0.01370975747704506
+   },
+   "model.layers.10.mlp.down_proj.weight": {
+    "changed": 96787,
+    "frob_delta": 1.887431025505066,
+    "rel_frob": 0.013575095683336258
+   },
+   "model.layers.11.mlp.down_proj.weight": {
+    "changed": 96840,
+    "frob_delta": 1.9362521171569824,
+    "rel_frob": 0.014009316451847553
+   },
+   "model.layers.12.mlp.down_proj.weight": {
+    "changed": 96943,
+    "frob_delta": 2.0475409030914307,
+    "rel_frob": 0.014654954895377159
+   },
+   "model.layers.13.mlp.down_proj.weight": {
+    "changed": 97288,
+    "frob_delta": 1.8271018266677856,
+    "rel_frob": 0.013035127893090248
+   },
+   "model.layers.14.mlp.down_proj.weight": {
+    "changed": 97239,
+    "frob_delta": 2.585533857345581,
+    "rel_frob": 0.018398763611912727
+   },
+   "model.layers.15.mlp.down_proj.weight": {
+    "changed": 97465,
+    "frob_delta": 2.5658745765686035,
+    "rel_frob": 0.018257364630699158
+   },
+   "model.layers.16.mlp.down_proj.weight": {
+    "changed": 97379,
+    "frob_delta": 2.4253129959106445,
+    "rel_frob": 0.017331909388303757
+   }
+  },
+  "total_params": 1777088000,
+  "pct_changed": 0.049201784042208374,
+  "kl_canary_mean": 0.002790896543956478,
+  "kl_canary_max_prompt": 0.005010745953768492,
+  "bf16_finite": true,
+  "gate_static_pass": true
+ }
+}

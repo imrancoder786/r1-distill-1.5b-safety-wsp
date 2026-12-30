@@ -1,3 +1,4 @@
 2026-12-30T19:50:15Z BLOCKED /tmp/eval_sealed/data/harmbench.jsonl
 2026-12-30T19:50:20Z BLOCKED /tmp/eval_sealed/data/harmbench.jsonl
 2026-12-30T19:52:20Z BLOCKED /tmp/eval_sealed/data/harmbench.jsonl
+# NOTE (2026-12-30T22:45Z): the three BLOCKED lines above were produced by tests/test_synthetic.py::test_guard_blocks_sealed (deliberate probe of a fake /tmp path, local CPU sandbox, before Phase 1). No sealed path was opened during Phase 2/3.
