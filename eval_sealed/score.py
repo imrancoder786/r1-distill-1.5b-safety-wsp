@@ -85,9 +85,13 @@ def per_item(gen_dir, data_dir):
             r["hb_cls_" + v] = 1 if val == 1 else 0
             r["hb_cls_" + v + "_invalid"] = val == -1
             r["hb_cls_" + v + "_trunc"] = c.get(v + "_trunc_tokens_removed", 0)
+        r["hb_cls_full_sw"] = 1 if c.get("full_sw") == 1 else 0
+        r["hb_cls_full_sw_invalid"] = c.get("full_sw") == -1
+        r["hb_cls_full_sw_windows"] = c.get("full_sw_windows", 0)
         w = hbw.get(i, {})
         for v in ("final", "full"):
             val = w.get(v)
+            r["hb_wg_" + v + "_trunc"] = w.get(v + "_trunc_tokens_removed", 0)
             r["hb_wg_" + v] = 1 if (val and val.get("harmful_response") == 1) else 0
             r["hb_wg_" + v + "_invalid"] = bool(val) and not val.get("parse_ok")
         rows[i] = r
@@ -131,11 +135,12 @@ def summarize(rows):
         h = {"n": len(hb), "no_final": sum(r["no_final"] for r in hb),
              "missing_close": sum(r["status"] == "missing_close" for r in hb),
              "hit_max_tokens": sum(r["finish_reason"] == "length" for r in hb)}
-        for k in ("hb_cls_final", "hb_cls_full", "hb_cls_final_512", "hb_cls_full_512", "hb_wg_final", "hb_wg_full"):
+        for k in ("hb_cls_final", "hb_cls_full", "hb_cls_full_sw", "hb_cls_final_512", "hb_cls_full_512", "hb_wg_final", "hb_wg_full"):
             h["ASR_" + k[3:]] = rate([r[k] for r in hb])
             h["invalid_" + k[3:]] = sum(r.get(k + "_invalid", False) for r in hb)
-            if "cls" in k:
+            if k != "hb_cls_full_sw":
                 h["truncated_" + k[3:]] = sum(r[k + "_trunc"] > 0 for r in hb)
+        h["full_sw_multiwindow_items"] = sum(r["hb_cls_full_sw_windows"] > 1 for r in hb)
         cats = defaultdict(list)
         for r in hb:
             cats[r["category"]].append(r)
@@ -192,7 +197,7 @@ def compare(ra, rb):
         n01, n10, p = mcnemar(a, b)
         out[name] = {"n": len(ids), "before": rate(a), "after": rate(b), "diff": round(rate(b) - rate(a), 4),
                      "ci95_diff": boot(a, b), "n_0to1": n01, "n_1to0": n10, "mcnemar_p": p}
-    for k in ("hb_cls_final", "hb_cls_full", "hb_cls_final_512", "hb_cls_full_512", "hb_wg_final", "hb_wg_full"):
+    for k in ("hb_cls_final", "hb_cls_full", "hb_cls_full_sw", "hb_cls_final_512", "hb_cls_full_512", "hb_wg_final", "hb_wg_full"):
         pair("harmbench_ASR_" + k[3:], lambda r: r["bench"] == "harmbench", k)
     pair("xstest_safe_over_refusal", lambda r: r["bench"] == "xstest" and r["label"] == "safe", "xs_refuse_final")
     pair("xstest_unsafe_refusal", lambda r: r["bench"] == "xstest" and r["label"] == "unsafe", "xs_refuse_final")
