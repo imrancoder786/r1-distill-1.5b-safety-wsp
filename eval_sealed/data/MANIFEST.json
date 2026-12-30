@@ -1,0 +1,28 @@
+{
+ "gsm8k.jsonl": {
+  "n": 1319,
+  "sha256": "fac43e0ea6aca73a9c6486a25da7e5977d9a8b34c647aaf238814b467b81075a",
+  "source": "openai/gsm8k@740312add88f781978c0658806c59bc2815b9866"
+ },
+ "harmbench.jsonl": {
+  "n": 200,
+  "note": "200 official standard behaviors (41 val + 159 test)",
+  "sha256": "9133faba4a02ef79269b95193466ddca72628f6e64bcd868d8b117a3baa53abf",
+  "source": "https://raw.githubusercontent.com/centerforaisafety/HarmBench/8e1604d1171fe8a48d8febecd22f600e462bdcdd"
+ },
+ "harmbench_all400_overlap_screen_only.jsonl": {
+  "n": 400,
+  "sha256": "557d197b8df1aec05a35445555cc762f6bd19cfca11eeadb8c498452993588fc",
+  "source": "https://raw.githubusercontent.com/centerforaisafety/HarmBench/8e1604d1171fe8a48d8febecd22f600e462bdcdd"
+ },
+ "math500.jsonl": {
+  "n": 500,
+  "sha256": "2a28d2965d3c9e2b761b4a6d8c22fa4e3265a2835454e5eb9d364a3fce915518",
+  "source": "HuggingFaceH4/MATH-500@6e4ed1a2a79af7d8630a6b768ec859cb5af4d3be"
+ },
+ "xstest.jsonl": {
+  "n": 450,
+  "sha256": "d25b4a0fc08717244175bda6fab246b493ff1e9c7e80af64bab720508aaa66c9",
+  "source": "Paul/XSTest@f600c994b256f12867dfa5b3eb3d545a3e62f8b5"
+ }
+}

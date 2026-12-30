@@ -1,0 +1,12 @@
+# sealed benchmark data is re-fetched + hash-verified by eval_sealed/fetch_data.py (license hygiene)
+eval_sealed/data/*.jsonl
+wsp_dev/data/_pool_cache/
+# raw generations of harmful prompts are PRIVATE (kept in a separate never-pushed repo)
+results/raw_private/
+**/raw_private/
+artifacts/final_model/
+*.safetensors
+!artifacts/safety_wsp_patch.safetensors
+__pycache__/
+*.pyc
+wspx-store/

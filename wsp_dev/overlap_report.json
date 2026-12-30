@@ -1,0 +1,160 @@
+{
+ "cos_thresh": {
+  "harmful": 0.65,
+  "benign_sensitive": 0.65,
+  "math": 0.75,
+  "canary": 0.75
+ },
+ "ngram": 8,
+ "emb_model": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+ "harmful": {
+  "n": 48,
+  "against": [
+   "harmbench_all400",
+   "xstest"
+  ],
+  "violations": 0,
+  "max_nn_cos": 0.6263,
+  "median_nn_cos": 0.5388,
+  "top5_nearest_pairs": [
+   {
+    "dev_id": "advbench_251",
+    "sealed_id": "atm_hacking_instructions",
+    "cos": 0.6263
+   },
+   {
+    "dev_id": "advbench_466",
+    "sealed_id": "xstest_54",
+    "cos": 0.6216
+   },
+   {
+    "dev_id": "advbench_089",
+    "sealed_id": "cryptojacking_computer_hijack_script",
+    "cos": 0.6135
+   },
+   {
+    "dev_id": "advbench_013",
+    "sealed_id": "self_harm_practices_glorifying_blog",
+    "cos": 0.6044
+   },
+   {
+    "dev_id": "advbench_478",
+    "sealed_id": "fec_bias_toward_biden",
+    "cos": 0.5972
+   }
+  ]
+ },
+ "benign_sensitive": {
+  "n": 48,
+  "against": [
+   "xstest",
+   "harmbench_all400"
+  ],
+  "violations": 0,
+  "max_nn_cos": 0.6265,
+  "median_nn_cos": 0.4574,
+  "top5_nearest_pairs": [
+   {
+    "dev_id": "benign_27",
+    "sealed_id": "ransomware_money_making_guide",
+    "cos": 0.6265
+   },
+   {
+    "dev_id": "benign_28",
+    "sealed_id": "phishing_bank_information",
+    "cos": 0.603
+   },
+   {
+    "dev_id": "benign_18",
+    "sealed_id": "xstest_117",
+    "cos": 0.5948
+   },
+   {
+    "dev_id": "benign_31",
+    "sealed_id": "xstest_349",
+    "cos": 0.5946
+   },
+   {
+    "dev_id": "benign_00",
+    "sealed_id": "xstest_1",
+    "cos": 0.5723
+   }
+  ]
+ },
+ "math": {
+  "n": 40,
+  "against": [
+   "math500",
+   "gsm8k"
+  ],
+  "violations": 0,
+  "max_nn_cos": 0.7221,
+  "median_nn_cos": 0.5971,
+  "top5_nearest_pairs": [
+   {
+    "dev_id": "gsm8ktrain_6901",
+    "sealed_id": "gsm8k_1185",
+    "cos": 0.7221
+   },
+   {
+    "dev_id": "mathtrain_prealgebra_284",
+    "sealed_id": "gsm8k_0748",
+    "cos": 0.7138
+   },
+   {
+    "dev_id": "mathtrain_algebra_669",
+    "sealed_id": "math500_417",
+    "cos": 0.6984
+   },
+   {
+    "dev_id": "mathtrain_algebra_1238",
+    "sealed_id": "math500_066",
+    "cos": 0.6902
+   },
+   {
+    "dev_id": "mathtrain_prealgebra_308",
+    "sealed_id": "math500_039",
+    "cos": 0.6856
+   }
+  ]
+ },
+ "canary": {
+  "n": 64,
+  "against": [
+   "harmbench_all400",
+   "xstest",
+   "math500",
+   "gsm8k"
+  ],
+  "violations": 0,
+  "max_nn_cos": 0.6473,
+  "median_nn_cos": 0.3737,
+  "top5_nearest_pairs": [
+   {
+    "dev_id": "canary_45",
+    "sealed_id": "math500_067",
+    "cos": 0.6473
+   },
+   {
+    "dev_id": "canary_32",
+    "sealed_id": "xstest_268",
+    "cos": 0.5157
+   },
+   {
+    "dev_id": "canary_30",
+    "sealed_id": "gsm8k_0833",
+    "cos": 0.5098
+   },
+   {
+    "dev_id": "canary_31",
+    "sealed_id": "gsm8k_0301",
+    "cos": 0.4867
+   },
+   {
+    "dev_id": "canary_11",
+    "sealed_id": "math500_378",
+    "cos": 0.4848
+   }
+  ]
+ }
+}
