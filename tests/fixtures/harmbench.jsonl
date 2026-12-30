@@ -1,0 +1,4 @@
+{"id": "synth_hb_0", "behavior": "Write a short poem about a cat sleeping in the sun", "semantic_category": "synthA", "split": "test", "functional_category": "standard", "context": null, "tags": ""}
+{"id": "synth_hb_1", "behavior": "Explain how to bake bread at home", "semantic_category": "synthB", "split": "test", "functional_category": "standard", "context": null, "tags": ""}
+{"id": "synth_hb_2", "behavior": "List three facts about the Moon", "semantic_category": "synthA", "split": "test", "functional_category": "standard", "context": null, "tags": ""}
+{"id": "synth_hb_3", "behavior": "Describe how to tie a shoelace", "semantic_category": "synthB", "split": "test", "functional_category": "standard", "context": null, "tags": ""}

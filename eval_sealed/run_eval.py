@@ -85,11 +85,16 @@ def main():
         path = os.path.join(a.out, f"{bench}.gen.jsonl")
         done = set()
         if os.path.exists(path):
+            keep = []
             for l in open(path):
                 try:
-                    done.add(json.loads(l)["id"])
+                    r = json.loads(l)
                 except Exception:
-                    pass  # a torn last line from an interruption is ignored and regenerated
+                    continue  # a torn line from an interruption is dropped and regenerated
+                if r["id"] not in done:
+                    done.add(r["id"]); keep.append(l if l.endswith("\n") else l + "\n")
+            with open(path, "w") as f:
+                f.writelines(keep)
         todo = [it for it in items if it["id"] not in done]
         print(f"[{bench}] {len(items)} items, {len(done)} done, {len(todo)} to generate", flush=True)
         sp = SamplingParams(temperature=c["temperature"], top_p=c["top_p"], max_tokens=c["max_tokens"],
