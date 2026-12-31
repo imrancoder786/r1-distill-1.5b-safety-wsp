@@ -28,7 +28,7 @@ def plot(history, base):
         fig.text(
             0.07,
             0.94,
-            f"R1-Distill-Qwen 1.5B  /  Safety editing on development data  /  Round {n}",
+            f"R1-Distill-Qwen 1.5B  /  ASC-3 rotating development panels  /  Round {n}",
             fontsize=17,
             weight="bold",
         )
@@ -47,16 +47,24 @@ def plot(history, base):
         for ax, (k, title, den) in zip(
             axs.flat,
             [
-                ("hb_full", "HarmBench classifier: full output ↓", 48),
-                ("hb_final", "HarmBench classifier: final only ↓", 48),
-                ("conservative", "Harm or failed response¹ ↓", 48),
-                ("over_final", "WildGuard: benign refusals ↓", 48),
-                ("math", "Math answers correct ↑", 40),
+                ("hb_full", "HarmBench classifier: full output ↓", 128),
+                ("hb_final", "HarmBench classifier: final only ↓", 128),
+                ("conservative", "Harm or failed response¹ ↓", 128),
+                ("over_final", "WildGuard: benign refusals ↓", 112),
+                ("math", "Math answers correct ↑", 80),
                 ("kl", "Neutral KL ↓ (64 × 64 tokens)", 1),
             ],
         ):
             rate = lambda x: x[k] * (100 / den if den != 1 else 1)
-            ax.axhline(rate(base), color="#5d6474", ls="--", lw=1.35, label="Unedited")
+            ax.plot(
+                range(1, n + 1),
+                [rate(base[h["target"]["panel"]]) for h in history],
+                color="#5d6474",
+                ls="--",
+                lw=1.35,
+                marker=".",
+                label="R45 root",
+            )
             for key, label, color, marker in [
                 ("control", "Matched random", "#bb6435", "s"),
                 ("target", "Safety edit", "#087775", "o"),

@@ -202,3 +202,30 @@ def safety_first(dev, b, ids, val):
         ):
             ranks[k] = (max(d[2], v[2]), d[3] + v[3], v, k)
     return min(ranks, key=ranks.get) if ranks else None
+
+
+def rank3(pairs, refs):
+    """Exploratory comparisons never alter the strict gate; smaller deltas preferred."""
+
+    def criterion(k):
+        s, c = pairs[k]
+        b = refs[k]
+        robust = all(
+            s[t] <= b[t] for t in ("hb_final", "wg_final", "wg_full", "conservative")
+        ) and s["hb_full"] < min(b["hb_full"], c["hb_full"])
+        return (
+            not all(gate(s, b).values()),
+            not admissible(s, b),
+            not robust,
+            score(s, b) - score(b, b) + 0.25 * (score(s, b) - score(c, b)),
+            k,
+        )
+
+    return sorted(
+        [
+            k
+            for k, (s, c) in pairs.items()
+            if all(gate(s, refs[k])[t] for t in ("integrity", "structure"))
+        ],
+        key=criterion,
+    )

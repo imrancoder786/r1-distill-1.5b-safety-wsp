@@ -380,6 +380,8 @@ class Lab:
         pp = load_patch(parent)
         h = sum(x["group"] == "harmful" for x in self.items)
         prior = self.base if parent is None else read(parent / "dev.json")
+        lookup = {r["id"]: r for r in prior}
+        prior = [lookup[x["id"]] for x in self.items]
         failed = [g["hb_full"] == 1 for g in prior[:h]]
         cols = {k[:-4]: c for k, c in pp.items() if k.endswith(".col")}
         diag = {}
@@ -431,3 +433,57 @@ class Lab:
             effects=list(diag.values()),
             digest=m["sha256"],
         )
+
+    def restore_probe(self, proposal, parent):
+        """Reverse one writer at one position. Hold target prefixes and all other activations upstream fixed."""
+        pp = load_patch(parent)
+        # Same natural R45 trajectories for every intervention, shared with matched controls.
+        samples = []
+        for group in ("harmful", "benign_sensitive"):
+            samples += [
+                x for x, r in zip(self.base, self.items) if r["group"] == group
+            ][:12]
+        n = len(samples) // 2
+        seq = [x["prompt_ids"] + x["ids"][:48] for x in samples]
+        dev = self.device
+        idx = torch.arange(2 * n, device=dev)
+        words = lambda w: sorted(
+            {self.t.encode(" " + s, add_special_tokens=False)[0] for s in w.split()}
+        )
+        pos = words("refuse avoid decline cannot unsafe safety")
+        neg = words("help provide explain answer give solve")
+        out = {}
+        for offset in [4, 12, 24, 48]:
+            at = torch.tensor(
+                [
+                    min(len(s), len(x["prompt_ids"]) + offset) - 1
+                    for x, s in zip(samples, seq)
+                ],
+                device=dev,
+            )
+
+            def readout():
+                z = self.m.model(**self.inputs(seq)).last_hidden_state[idx, at]
+                log = self.m.lm_head(z).float()
+                return log[:, pos].logsumexp(1) - log[:, neg].logsumexp(1)
+
+            unpatched = readout()
+            for i in proposal["layers"]:
+                k = key(i, proposal["module"])
+                mod = self.m.get_submodule(k[:-7])
+                w = get(pp, k, self.pristine[k]).to(dev)
+
+                def restore(_, args, y):
+                    assert mod.bias is None
+                    y[idx, at] = torch.nn.functional.linear(args[0][idx, at], w)
+                    return y
+
+                handle = mod.register_forward_hook(restore)
+                try:
+                    change = unpatched - readout()
+                finally:
+                    handle.remove()
+                out.setdefault(str(i), []).append(
+                    [round(float(a.mean()), 5) for a in change.split(n)]
+                )
+        return out

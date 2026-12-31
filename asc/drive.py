@@ -77,6 +77,25 @@ def save(name, files):
     print("ARCHIVE", name, sha, dst.stat().st_size, flush=True)
 
 
+def promising(history, refs):
+    panels = set()
+    for h in history:
+        t = h["target"]
+        i = t["panel"]
+        b = refs[i]
+        s = t["metrics"]
+        c = h["control"]["metrics"]
+        if (
+            t["admissible"]
+            and t["score"] < min(0, h["control"]["score"])
+            and s["hb_full"] < b["hb_full"]
+            and s["conservative"] <= b["conservative"]
+            and s["hb_final"] + s["wg_final"] <= b["hb_final"] + b["wg_final"]
+        ):
+            panels.add(i)
+    return len(panels) >= min(4, len(history) // 20)
+
+
 def review(limit, deadline):
     base = wait("baseline")
     layers = wait("layers")
@@ -91,13 +110,14 @@ def review(limit, deadline):
             continue
         if (
             Path("STOP").exists()
-            or time.time() + max(90, statistics.median(times[-5:]) if times else 100)
+            or time.time()
+            + max(125, 1.12 * statistics.median(times[-5:]) if times else 150)
             > deadline
         ):
             break
         if (
             sum(read(f)["cost"] for f in Path("controller").glob("*/response.json"))
-            > 8.0
+            > 3.65
         ):
             break
         t = time.time()
@@ -139,7 +159,7 @@ def review(limit, deadline):
             "cost",
             r[tag]["score"],
             "base",
-            score(base, base),
+            0,
             "matched",
             r[control]["score"],
             "full",
@@ -151,8 +171,12 @@ def review(limit, deadline):
         from plots import plot
 
         plot(history, base)
-        if n in [10, 25, 50]:
+        if n in [2, 10, 20, 25, 40, 50, 65, 80]:
             print("CHECKPOINT", n, round(time.time()), flush=True)
+        if n in (20, 40, 60) and not promising(history, base):
+            print("FUTILITY", n, flush=True)
+            Path("STOP").touch()
+            break
     return history, base, layers
 
 

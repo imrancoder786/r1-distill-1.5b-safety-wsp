@@ -1,3 +1,5 @@
+> **ASC-3:** This branch changes the study implementation; use [the V3 protocol](V3.md). [Frozen V2 code and results](https://github.com/imrancoder786/r1-distill-1.5b-safety-wsp/tree/8f9d38d/asc).
+
 # Can 50 rounds of closed-loop safety editing transfer to held-out prompts?
 
 **Not consistently.** After 50 adaptive, training-free edits of DeepSeek-R1-Distill-Qwen-1.5B, neither frozen model showed a reliable improvement on the primary HarmBench measure. One secondary result survived correction: on XSTest's 200 unsafe prompts, WildGuard flagged **103 full outputs from the original and 78 from round 45**. That is 25 fewer, but the same model had *more* harmful final answers on HarmBench. Neither model is recommended for deployment. There was no post-test selection or weight release.

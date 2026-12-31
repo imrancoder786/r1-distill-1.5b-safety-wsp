@@ -38,18 +38,37 @@ def package(phase):
             "eval_sealed/score.py",
         ]:
             copy(path)
+        for n in ("manifest.json", "patch.safetensors"):
+            copy(Path("root45", n).absolute(), "root45/" + n)
+        assert (
+            h(d / "root45/patch.safetensors")
+            == json.loads((d / "root45/manifest.json").read_text())["sha256"]
+        )
         if phase == "edit":
             for f in ("spec", "mechanism", "metrics", "worker", "judges"):
                 copy(f"asc/edit/{f}.py")
             audit = json.loads(Path("screen/audit.json").read_text())
-            copy(Path("screen/audit.json").absolute(), "data/audit.json")
-            for name in ("dev", "val"):
+
+            for name in ("anchor", "val", "neutral", *[f"panel{i}" for i in range(4)]):
                 src = Path("screen", name + ".jsonl")
                 assert h(src) == audit[name + "_sha256"]
                 copy(src.absolute(), "data/" + src.name)
             assert not (d / "eval_sealed/data").exists()
         else:
             assert phase == "final"
+            f = Path("screen/fresh.jsonl")
+            assert (
+                h(f)
+                == json.loads(Path("screen/audit.json").read_text())["fresh_sha256"]
+            )
+            (d / "fresh").mkdir()
+            (d / "fresh/harmbench.jsonl").write_text(
+                "".join(
+                    json.dumps(dict(id=x["id"], behavior=x["prompt"])) + "\n"
+                    for x in map(json.loads, f.read_text().splitlines())
+                )
+            )
+            copy("asc/final/combine3.py")
             for path in [
                 "eval_sealed/fetch_data.py",
                 "asc/final/mc.py",

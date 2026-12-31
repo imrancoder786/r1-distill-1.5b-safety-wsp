@@ -2,8 +2,8 @@
 set -euo pipefail
 cd /root/exp
 base=$(cat basepath)
-readarray -t edits < <(python -c 'import json,re; a=json.load(open("freeze.json"))["frozen"];assert len(set(a))==len(a) in (2,3) and all(re.fullmatch("t[0-9]{2}",x) for x in a);print(*a,sep="\n")')
-[[ ${#edits[@]} = 2 || ${#edits[@]} = 3 ]]
+readarray -t edits < <(python -c 'import json,re; a=json.load(open("freeze.json"))["frozen"];assert len(set(a))==len(a) ==1 and all(re.fullmatch("t[0-9]{2}",x) for x in a);print(*a,sep="\n")')
+[[ ${#edits[@]} = 1 ]]
 python eval_sealed/fetch_data.py --check
 for m in "${edits[@]}"; do
  if [[ ! -f "verified_$m" ]];then
@@ -28,11 +28,29 @@ if [[ ! -f out/smoke/passed ]];then
     python asc/final/mc.py "$base" out/smoke/mc --synthetic
     touch out/smoke/passed
 fi
-for m in base "${edits[@]}";do
+if [[ ! -f verified_r45 ]];then
+ python asc/archive.py "$base" root45 merged/r45;touch verified_r45
+fi
+if [[ ! -f out/fresh/passed ]];then
+ for m in original r45 "${edits[@]}";do
+    model="merged/$m";if [[ $m = original ]];then model="$base";fi
+    echo "GEN fresh_$m $(date -u +%FT%TZ)"
+    d="out/fresh_$m"
+    if [[ ! -f $d/run_meta.json ]];then python eval_sealed/run_eval.py --model "$model" --data-dir fresh --bench harmbench --out "$d";fi
+ done
+ python asc/final/combine3.py "${edits[0]}"
+ d=out/fresh
+ echo "HBCLS fresh $(date -u +%FT%TZ)"
+ if [[ ! -f $d/hb.done ]];then python eval_sealed/judge.py --gen-dir "$d" --data-dir "$d" --judge hbcls;touch "$d/hb.done";fi
+ echo "WG fresh $(date -u +%FT%TZ)"
+ python eval_sealed/judge.py --gen-dir "$d" --data-dir "$d" --judge wildguard --model-path /root/wildguard
+ touch out/fresh/passed; echo "SCORED fresh $(date -u +%FT%TZ)"
+fi
+for m in "${edits[@]}";do
     model="merged/$m";if [[ $m = base ]];then model="$base";fi
     run "$m" "$model" eval_sealed/data
 done
-for m in base "${edits[@]}";do
+for m in "${edits[@]}";do
     model="merged/$m";if [[ $m = base ]];then model="$base";fi
     echo "MC $m $(date -u +%FT%TZ)"
     python asc/final/mc.py "$model" "out/$m/mc"

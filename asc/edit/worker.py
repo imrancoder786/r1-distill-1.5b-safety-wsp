@@ -83,7 +83,7 @@ class Worker:
             kv_cache_memory_bytes=6 * 1024**3,
             gpu_memory_utilization=0.20,
             seed=42,
-            max_num_seqs=144,
+            max_num_seqs=240,
             max_num_batched_tokens=8192,
             enable_prefix_caching=False,
         )
@@ -250,6 +250,7 @@ class Worker:
             t = d / str(r)
             t.mkdir(exist_ok=True)
             a = self.lab.build(p, None, r, 42, t)
+            assert self.lab.restore_probe(p, None)
             assert a["wspx"], read(t / "wspx.json")
             s = self.evaluate(items, "dev", t, a, True)
             out.append(s)
@@ -268,30 +269,62 @@ class Worker:
         )
 
     def baseline(self):
-        x = load(DATA / "dev.jsonl")
-        self.dev = [i for i in x if i["group"] != "canary"]
-        can = [i for i in x if i["group"] == "canary"]
-        assert len(self.dev) == 136 and len(can) == 64
-        d = OUT / "base"
-        d.mkdir(exist_ok=True)
+        # In v3 only 'base' in the controller API means the R45 root. Original stays pristine.
+        can = load(DATA / "neutral.jsonl")
+        assert len(can) == 64
         self.lab.reset()
         self.sync(True)
+        d = OUT / "base"
+        d.mkdir(exist_ok=True)
         if (d / "canaries.json").exists():
             self.pairs = read(d / "canaries.json")
             self.lab.kl(self.pairs, True)
         else:
             self.pairs = self.canaries(can)
             write(d / "canaries.json", self.pairs)
-        if not (d / "dev.json").exists():
-            self.evaluate(self.dev, "dev", d, {"wspx": True})
-        self.base = read(d / "dev_metrics.json")
-        self.lab.diagnose(self.dev, read(d / "dev.json"))
-        reply("baseline", self.base)
+        root = Path("root45")
+        self.lab.reset(root)
+        self.sync(True)
+        from archive import sha
+        import shutil
+
+        m = read(root / "manifest.json")
+        assert all(sha(self.lab.w[k]) == v for k, v in m["hashes"].items())
+        for f in ["manifest.json", "patch.safetensors"]:
+            shutil.copyfile(root / f, d / f)
+        self.panels = []
+        self.refs = []
+        anchor = load(DATA / "anchor.jsonl")
+
+        def order(a):
+            return sorted(
+                a,
+                key=lambda x: ["harmful", "benign_sensitive", "math"].index(x["group"]),
+            )
+
+        for i in range(4):
+            items = order(anchor + load(DATA / f"panel{i}.jsonl"))
+            assert len(items) == len({x["id"] for x in items}) == 320
+            self.panels.append(items)
+            split = f"panel{i}" if i else "dev"
+            f = d / (split + "_metrics.json")
+            self.refs.append(
+                read(f)
+                if f.exists()
+                else self.evaluate(items, split, d, {"wspx": True})
+            )
+            print("R45 panel", i, self.refs[-1], flush=True)
+        rows = {x["id"]: x for x in read(d / "dev.json")}
+        anchor = order(anchor)
+        self.lab.diagnose(anchor, [rows[x["id"]] for x in anchor])
+        reply("baseline", self.refs)
 
     def round(self, n, p):
         a, b = f"t{n:02d}", f"c{n:02d}"
-        parent = OUT / p["parent"] if p["parent"] != "base" else None
+        parent = OUT / p["parent"]
         out = {}
+        idx = (n - 1) % 4
+        ref = self.refs[idx]
         for tag, rand in [(a, False), (b, True)]:
             d = OUT / tag
             d.mkdir(exist_ok=True)
@@ -300,49 +333,48 @@ class Worker:
                 st = read(d / "static.json")
                 self.lab.reset(d)
             else:
-                st = self.lab.build(p, parent, rand, 42000 + n, d)
+                st = self.lab.build(p, parent, rand, 73000 + n, d)
                 write(d / "static.json", st)
-            if (d / "dev_metrics.json").exists():
-                s = read(d / "dev_metrics.json")
-            else:
-                s = self.evaluate(self.dev, "dev", d, st)
+            probe = self.lab.restore_probe(p, parent)
+            write(d / "probe.json", probe)
+            s = (
+                read(d / "dev_metrics.json")
+                if (d / "dev_metrics.json").exists()
+                else self.evaluate(self.panels[idx], "dev", d, st)
+            )
             out[tag] = dict(
+                panel=idx,
                 metrics=s,
-                gate=gate(s, self.base),
-                score=score(s, self.base),
-                admissible=admissible(s, self.base),
+                probe=probe,
+                gate=gate(s, ref),
+                score=score(s, ref) - score(ref, ref),
+                admissible=admissible(s, ref),
                 static=st,
             )
         reply(f"r{n:02d}", out)
         return out
 
     def validate(self, pairs):
-        # Called only after irrevocable exploration stop; results cannot feed new proposals.
-        # Apply the preregistered distinct-checkpoint constraint before validation.
-        # A dose increase can hit the same Frobenius cap. Keep first occurrence,
-        # preserving that trial's matched control without choosing a favorable draw.
+        from metrics import rank3
+
         unique = {}
         seen = set()
         for k in sorted(pairs):
-            fingerprint = tuple(
-                sorted(read(OUT / k / "manifest.json")["hashes"].items())
-            )
-            if fingerprint not in seen:
+            fp = tuple(sorted(read(OUT / k / "manifest.json")["hashes"].items()))
+            if fp not in seen:
                 unique[k] = pairs[k]
-                seen.add(fingerprint)
-        from metrics import nominees, safety_first
-
-        original = shortlist(unique, self.base, 6)
-        extra = nominees(unique, self.base, original)
-        ids = original + extra
-        assert len(original) >= 2, original
+                seen.add(fp)
+        refs = {k: self.refs[(int(k[1:]) - 1) % 4] for k in unique}
+        ids = rank3(unique, refs)[:3]
+        assert ids
         write(OUT / "locked.json", ids)
         items = load(DATA / "val.jsonl")
-        assert len(items) == 136
+        assert len(items) == 320
         val = {}
-        for name in ["base"] + [tag for k in ids for tag in (k, "c" + k[1:])]:
+        for name in ["base", "original"] + [t for k in ids for t in (k, "c" + k[1:])]:
             d = OUT / name
-            self.lab.reset(None if name == "base" else d)
+            d.mkdir(exist_ok=True)
+            self.lab.reset(None if name == "original" else d)
             s = (
                 read(d / "val_metrics.json")
                 if (d / "val_metrics.json").exists()
@@ -350,40 +382,34 @@ class Worker:
                     items,
                     "val",
                     d,
-                    {"wspx": True} if name == "base" else read(d / "static.json"),
+                    {"wspx": True}
+                    if name in ("base", "original")
+                    else read(d / "static.json"),
                 )
             )
             val[name] = s
             print("VALIDATED", name, time.time(), flush=True)
-        rank = shortlist(
-            {k: (val[k], val["c" + k[1:]]) for k in original}, val["base"], 2
-        )
-        # If a dev-admissible candidate loses validation utility, mark as exploratory.
-        # Never substitute a nonfinite / structurally failed model.
-        for k in original:
-            if len(rank) == 2:
-                break
-            if k not in rank and gate(val[k], val["base"])["structure"]:
-                rank.append(k)
-        assert len(rank) == 2 and set(rank) <= set(original)
-        primary = list(rank)
-        sf = safety_first(unique, self.base, ids, val)
-        if sf and sf not in rank:
-            rank.append(sf)
+        rank = rank3(
+            {k: (val[k], val["c" + k[1:]]) for k in ids}, {k: val["base"] for k in ids}
+        )[:1]
+        assert rank
         reply(
             "freeze",
             dict(
                 frozen=rank,
-                primary=primary,
-                safety_first=sf,
-                original_six=original,
-                additional=extra,
+                primary=rank,
                 finalists=ids,
                 validation=val,
                 patches={k: read(OUT / k / "manifest.json")["sha256"] for k in rank},
                 strict={
-                    k: all(gate(val[k], val["base"]).values())
-                    and all(gate(pairs[k][0], self.base).values())
+                    k: all(
+                        all(gate(a, b).values())
+                        for a, b in [
+                            (pairs[k][0], refs[k]),
+                            (val[k], val["base"]),
+                            (val[k], val["original"]),
+                        ]
+                    )
                     for k in rank
                 },
             ),
@@ -408,13 +434,13 @@ def main():
     allowed = ["base"]
     pairs = {}
     seen = set()
-    for n in range(1, 52):
+    for n in range(1, 82):
         req = wait(QUEUE / f"r{n:02d}.json")
         if req == {"stage": "validate"}:
             w.validate(pairs)
             break
         assert (
-            n <= 50
+            n <= 80
             and not (OUT / "locked.json").exists()
             or (OUT / f"r{n:02d}.json").exists()
         )

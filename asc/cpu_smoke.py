@@ -79,6 +79,9 @@ def run():
                 )
                 z = lab.build(p, None if not j else out / "00", random, 42, d)
                 assert z["changed"] and z["wspx"], read(d / "wspx.json")
+                assert (
+                    len(lab.restore_probe(p, None if not j else out / "00")["4"]) == 4
+                )
                 write(d / "dev.json", gen)
                 replay(out / "m", d, out / f"replay{j}{random}")
                 lab.reset(d)

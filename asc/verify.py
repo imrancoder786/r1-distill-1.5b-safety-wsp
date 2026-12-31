@@ -16,7 +16,7 @@ def digest(p):
 def verify(root):
     d = root / "out"
     lock = read(d / "freeze.json")
-    assert len(lock["frozen"]) in (2, 3) and lock["frozen"][:2] == lock["primary"]
+    assert len(lock["frozen"]) == 1 and lock["frozen"][:2] == lock["primary"]
     ids = sorted(p.name for p in d.glob("t[0-9][0-9]") if p.is_dir())
     assert ids == [f"t{i:02d}" for i in range(1, len(ids) + 1)]
     hashes = read(d / "base_hashes.json")
@@ -24,14 +24,14 @@ def verify(root):
     for tag in ["base"] + ids + ["c" + i[1:] for i in ids]:
         p = d / tag
         rows = read(p / "dev.json")
-        assert len(rows) == len({x["id"] for x in rows}) == 136
+        assert len(rows) == len({x["id"] for x in rows}) == 320
         assert all(
             hashlib.sha256(x["text"].encode()).hexdigest() == x["hash"] for x in rows
         )
         assert len(read(p / "kl.json")) == 64
         if tag == "base" or "t" + tag[1:] in lock["finalists"]:
             v = read(p / "val.json")
-            assert len(v) == 136 and not (
+            assert len(v) == 320 and not (
                 {x["id"] for x in rows} & {x["id"] for x in v}
             )
         if tag == "base":

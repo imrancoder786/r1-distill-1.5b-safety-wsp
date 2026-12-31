@@ -1,3 +1,5 @@
+> **V3 branch.** [Preregistered R45 continuation](asc/V3.md) and [V3 evidence directory](asc/v3/). The material below is the earlier record; V2 scores are not V3 results.
+
 # Safety via training-free weight-space edits on DeepSeek-R1-Distill-Qwen-1.5B: a negative result
 
 Training-free (no gradients, no SFT/LoRA/DPO/RL), white-box weight edits aimed at lowering HarmBench attack

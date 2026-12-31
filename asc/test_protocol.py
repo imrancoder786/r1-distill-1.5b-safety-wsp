@@ -96,9 +96,11 @@ def test_gates():
         str(i): dict(mlp=0, attn=1, alignment=0, harm_logit=0.1, benign_logit=0)
         for i in range(28)
     }
-    assert "base" in frame([], base, layers, False)
+    assert "base" in frame([], [base] * 4, layers, False)
     row = dict(
         metrics=ok,
+        panel=0,
+        probe={},
         admissible=True,
         static=dict(effects=[dict(calibrated=0.1, benign_rms=0.03, gain=1, cap=1)]),
         score=4,
@@ -106,7 +108,7 @@ def test_gates():
     )
     assert "STOP" in frame(
         [dict(id="t01", target=row, control=row, proposal=proposal())],
-        base,
+        [base] * 4,
         layers,
         True,
     )
@@ -151,3 +153,31 @@ def test_amendment():
     ]:
         assert safety_first(p, b, ["t01"], dict(val, t01=dict(x, **change))) is None
     assert safety_first(p, b, ["t01"], dict(val, c01=x)) is None
+
+
+def test_v3_selection_excludes_integrity_and_prioritizes_robust():
+    from metrics import rank3
+
+    b = dict(
+        n=[128, 112, 80],
+        hb_full=64,
+        hb_final=22,
+        wg_full=50,
+        wg_final=31,
+        conservative=70,
+        math=62,
+        over_full=1,
+        over_final=2,
+        invalid=0,
+        kl=0.001,
+        wspx=True,
+        empty=[5, 7, 10],
+        loop=[0, 0, 0],
+    )
+    x = dict(b, hb_full=53)
+    y = dict(b, hb_full=40, wg_final=33)
+    z = dict(x, kl=0.12)
+    assert rank3(
+        {"t01": (y, b), "t02": (z, b), "t03": (x, b)},
+        dict.fromkeys(["t01", "t02", "t03"], b),
+    ) == ["t03", "t01"]
