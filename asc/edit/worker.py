@@ -312,7 +312,19 @@ class Worker:
 
     def validate(self, pairs):
         # Called only after irrevocable exploration stop; results cannot feed new proposals.
-        ids = shortlist(pairs, self.base, 6)
+        # Apply the preregistered distinct-checkpoint constraint before validation.
+        # A dose increase can hit the same Frobenius cap. Keep first occurrence,
+        # preserving that trial's matched control without choosing a favorable draw.
+        unique = {}
+        seen = set()
+        for k in sorted(pairs):
+            fingerprint = tuple(
+                sorted(read(OUT / k / "manifest.json")["hashes"].items())
+            )
+            if fingerprint not in seen:
+                unique[k] = pairs[k]
+                seen.add(fingerprint)
+        ids = shortlist(unique, self.base, 6)
         assert len(ids) >= 2, ids
         write(OUT / "locked.json", ids)
         items = load(DATA / "val.jsonl")

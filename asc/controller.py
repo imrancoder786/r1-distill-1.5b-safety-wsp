@@ -88,6 +88,7 @@ def frame(history, base, layers, final):
                 target=compact(t["metrics"]),
                 random=compact(c["metrics"]),
                 costs=[t["score"], c["score"]],
+                capped=[v["gain"] >= v["cap"] for v in eff],
                 write=[
                     [round(v["calibrated"], 3), round(v["benign_rms"], 3)] for v in eff
                 ],
@@ -96,6 +97,13 @@ def frame(history, base, layers, final):
         )
     data = dict(
         round=n,
+        saturation_note="Capped layers cannot change by increasing strength alone. Repeated checkpoint hashes are replications, not improvements. Avoid duplicates. Use a new direction, position, width, module or layer set when saturated.",
+        identical_weights=[
+            [a["id"], b["id"]]
+            for j, a in enumerate(history)
+            for b in history[:j]
+            if a["target"]["static"]["digest"] == b["target"]["static"]["digest"]
+        ],
         fields=FIELDS,
         base=compact(base),
         layers=[
