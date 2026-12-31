@@ -60,8 +60,13 @@ def process():
             for i, x in enumerate((here / "benign.txt").read_text().splitlines())
         ],
         "math": r.sample(b.math_pool(), 400),
-        "canary": [],
+        "canary": [
+            dict(id=f"neutral2_{i}", prompt=x)
+            for i, x in enumerate((here / "neutral.txt").read_text().splitlines())
+        ],
     }
+    allowed_ids = {x["id"] for x in more["harmful"]}
+    old["harmful"] = [x for x in old["harmful"] if x["id"] in allowed_ids]
     stats = {"seed": 42, "refs": len(E), "sets": {}}
     dev = []
     val = []
