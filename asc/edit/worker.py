@@ -133,7 +133,7 @@ class Worker:
             self.t, x["prompt"] + (MATH_SUFFIX if x["group"] == "math" else "")
         )
 
-    def generate(self, items, smoke=False):
+    def generate(self, items, smoke=False, backup=None):
         jobs = []
         params = []
         for x in items:
@@ -174,6 +174,8 @@ class Worker:
                     hash=hashlib.sha256(g.text.encode()).hexdigest(),
                 )
             )
+        if backup:
+            write(backup, rows)
         for _, c in self.channels:
             c.send(pairs)
         for g, x in zip(rows, items):
@@ -204,7 +206,7 @@ class Worker:
         self.sync()
         vals = self.lab.kl(self.pairs)
         write(d / "kl.json", vals)
-        rows = self.generate(items, smoke)
+        rows = self.generate(items, smoke, d / (split + ".unscored.json"))
         write(d / (split + ".json"), rows)
         s = summarize(rows, sum(vals) / len(vals), static["wspx"])
         s.update(

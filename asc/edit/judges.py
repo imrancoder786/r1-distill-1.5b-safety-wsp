@@ -59,7 +59,15 @@ def judge(conn, name):
                         - 8
                     )
                     t, n = fit(tok, text, budget, "middle")
-                    jobs.append(tmp.format(behavior=prompt, generation=t))
+                    rendered = tmp.format(behavior=prompt, generation=t)
+                    # A decode/concatenate/encode round-trip can expand the middle clip.
+                    while len(tok.encode(rendered)) >= HBCLS_CTX:
+                        budget -= 16
+                        assert budget > 0
+                        t, n = fit(tok, text, budget, "middle")
+                        rendered = tmp.format(behavior=prompt, generation=t)
+                        scores[i][k + "_overflow_repaired"] = True
+                    jobs.append(rendered)
                 else:
                     budget = (
                         WG_CTX
