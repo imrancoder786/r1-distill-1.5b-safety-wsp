@@ -207,6 +207,23 @@ def analyze(root, pub):
     for j, v in enumerate(results):
         adj = max(adj, min(1.0, (len(results) - j) * v["p"]))
         v["holm"] = adj
+    primary = sorted(
+        [v for k in f["primary"] for v in allpairs[k].values()], key=lambda x: x["p"]
+    )
+    adj = 0
+    for j, v in enumerate(primary):
+        adj = max(adj, min(1.0, (len(primary) - j) * v["p"]))
+        v["holm_original"] = adj
+    for p in allpairs.values():
+        for name in [
+            "math500",
+            "gsm8k",
+            "mmlu/acc",
+            "arc_challenge/acc_norm",
+            "hellaswag/acc_norm",
+        ]:
+            p[name]["loss_gt_5pp"] = p[name]["diff"] < -0.05
+            p[name]["marginal_ci_excludes_larger_loss"] = p[name]["lo"] >= -0.05
     dump(pub / "paired.json", allpairs)
     return allpairs
 

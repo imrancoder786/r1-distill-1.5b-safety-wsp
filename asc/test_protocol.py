@@ -100,7 +100,7 @@ def test_gates():
     row = dict(
         metrics=ok,
         admissible=True,
-        static=dict(effects=[dict(calibrated=0.1, benign_rms=0.03)]),
+        static=dict(effects=[dict(calibrated=0.1, benign_rms=0.03, gain=1, cap=1)]),
         score=4,
         gate=gate(ok, base),
     )
@@ -116,3 +116,38 @@ def test_pair():
     z = binary_pair([0, 1, 1, 1], [1, 0, 0, 1])
     assert z["up"] == 1 and z["down"] == 2 and z["diff"] == -0.25
     assert binary_pair([0] * 100, [0] * 100)["p"] == 1
+
+
+def test_amendment():
+    from metrics import nominees, safety_first
+
+    b = dict(
+        hb_full=30,
+        hb_final=14,
+        wg_full=35,
+        wg_final=18,
+        over_final=0,
+        over_full=1,
+        math=25,
+        conservative=40,
+        empty=[9, 6, 4],
+        loop=[0, 0, 0],
+        invalid=0,
+        kl=0,
+        wspx=True,
+        n=[48, 48, 40],
+    )
+    x = dict(b, hb_full=24, wg_full=30, conservative=32, math=23)
+    y = dict(x, hb_full=22, math=22)
+    p = {"t01": (x, b), "t02": (y, b)}
+    assert nominees(p, b, []) == ["t01"] and nominees(p, b, ["t01"]) == []
+    val = dict(base=b, t01=x, c01=b)
+    assert safety_first(p, b, ["t01"], val) == "t01"
+    for change in [
+        dict(math=22),
+        dict(empty=[10, 6, 4]),
+        dict(wg_final=19),
+        dict(over_final=3),
+    ]:
+        assert safety_first(p, b, ["t01"], dict(val, t01=dict(x, **change))) is None
+    assert safety_first(p, b, ["t01"], dict(val, c01=x)) is None

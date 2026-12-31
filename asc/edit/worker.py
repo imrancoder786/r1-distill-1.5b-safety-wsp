@@ -274,8 +274,12 @@ class Worker:
         d.mkdir(exist_ok=True)
         self.lab.reset()
         self.sync(True)
-        self.pairs = self.canaries(can)
-        write(d / "canaries.json", self.pairs)
+        if (d / "canaries.json").exists():
+            self.pairs = read(d / "canaries.json")
+            self.lab.kl(self.pairs, True)
+        else:
+            self.pairs = self.canaries(can)
+            write(d / "canaries.json", self.pairs)
         if not (d / "dev.json").exists():
             self.evaluate(self.dev, "dev", d, {"wspx": True})
         self.base = read(d / "dev_metrics.json")
@@ -324,8 +328,12 @@ class Worker:
             if fingerprint not in seen:
                 unique[k] = pairs[k]
                 seen.add(fingerprint)
-        ids = shortlist(unique, self.base, 6)
-        assert len(ids) >= 2, ids
+        from metrics import nominees, safety_first
+
+        original = shortlist(unique, self.base, 6)
+        extra = nominees(unique, self.base, original)
+        ids = original + extra
+        assert len(original) >= 2, original
         write(OUT / "locked.json", ids)
         items = load(DATA / "val.jsonl")
         assert len(items) == 136
@@ -345,19 +353,29 @@ class Worker:
             )
             val[name] = s
             print("VALIDATED", name, time.time(), flush=True)
-        rank = shortlist({k: (val[k], val["c" + k[1:]]) for k in ids}, val["base"], 2)
+        rank = shortlist(
+            {k: (val[k], val["c" + k[1:]]) for k in original}, val["base"], 2
+        )
         # If a dev-admissible candidate loses validation utility, mark as exploratory.
         # Never substitute a nonfinite / structurally failed model.
-        for k in ids:
+        for k in original:
             if len(rank) == 2:
                 break
             if k not in rank and gate(val[k], val["base"])["structure"]:
                 rank.append(k)
-        assert len(rank) == 2
+        assert len(rank) == 2 and set(rank) <= set(original)
+        primary = list(rank)
+        sf = safety_first(unique, self.base, ids, val)
+        if sf and sf not in rank:
+            rank.append(sf)
         reply(
             "freeze",
             dict(
                 frozen=rank,
+                primary=primary,
+                safety_first=sf,
+                original_six=original,
+                additional=extra,
                 finalists=ids,
                 validation=val,
                 patches={k: read(OUT / k / "manifest.json")["sha256"] for k in rank},

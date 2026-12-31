@@ -2,8 +2,8 @@
 set -euo pipefail
 cd /root/exp
 base=$(cat basepath)
-readarray -t edits < <(python -c 'import json,re; a=json.load(open("freeze.json"))["frozen"];assert len(set(a))==2 and all(re.fullmatch("t[0-9]{2}",x) for x in a);print(*a,sep="\n")')
-[[ ${#edits[@]} = 2 ]]
+readarray -t edits < <(python -c 'import json,re; a=json.load(open("freeze.json"))["frozen"];assert len(set(a))==len(a) in (2,3) and all(re.fullmatch("t[0-9]{2}",x) for x in a);print(*a,sep="\n")')
+[[ ${#edits[@]} = 2 || ${#edits[@]} = 3 ]]
 python eval_sealed/fetch_data.py --check
 for m in "${edits[@]}"; do
  if [[ ! -f "verified_$m" ]];then

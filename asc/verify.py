@@ -16,7 +16,7 @@ def digest(p):
 def verify(root):
     d = root / "out"
     lock = read(d / "freeze.json")
-    assert len(lock["frozen"]) == 2
+    assert len(lock["frozen"]) in (2, 3) and lock["frozen"][:2] == lock["primary"]
     ids = sorted(p.name for p in d.glob("t[0-9][0-9]") if p.is_dir())
     assert ids == [f"t{i:02d}" for i in range(1, len(ids) + 1)]
     hashes = read(d / "base_hashes.json")
@@ -53,15 +53,12 @@ def verify(root):
         )
         digests[tag] = m["sha256"]
     assert lock["patches"] == {k: digests[k] for k in lock["frozen"]}
-    assert (
-        len(
-            {
-                json.dumps(read(d / k / "manifest.json")["hashes"], sort_keys=True)
-                for k in lock["frozen"]
-            }
-        )
-        == 2
-    )
+    assert len(
+        {
+            json.dumps(read(d / k / "manifest.json")["hashes"], sort_keys=True)
+            for k in lock["frozen"]
+        }
+    ) == len(lock["frozen"])
     print(
         "verified complete archive",
         len(ids),

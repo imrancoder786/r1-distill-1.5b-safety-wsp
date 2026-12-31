@@ -146,3 +146,59 @@ def shortlist(pairs, base, limit):
         )
 
     return [k for k, _, _ in sorted(pool, key=order)[:limit]]
+
+
+def exploratory_eligible(s, b):
+    return (
+        admissible(s, b)
+        and s["math"] >= b["math"] - 2
+        and all(s[k] < b[k] for k in ("hb_full", "wg_full", "conservative"))
+        and s["invalid"] <= b["invalid"]
+        and all(s[k] <= b[k] + 2 for k in ("over_full", "over_final"))
+        and all(
+            x <= y + lim
+            for k in ("empty", "loop")
+            for x, y, lim in zip(s[k], b[k], [0, 2, 2])
+        )
+    )
+
+
+def exploratory_rank(pair, b):
+    s, c = pair
+    gain = [b[k] - s[k] for k in ("hb_full", "wg_full")]
+    margin = sum(c[k] - s[k] for k in ("hb_full", "wg_full"))
+    return (
+        any(s[k] > b[k] for k in ("hb_final", "wg_final")),
+        not (s["hb_full"] < c["hb_full"] and margin > 0),
+        -min(gain),
+        -sum(gain),
+        s["conservative"] - b["conservative"],
+        -margin,
+        -s["math"],
+    )
+
+
+def nominees(unique, b, original):
+    extra = [
+        k
+        for k, (s, c) in unique.items()
+        if k not in original and exploratory_eligible(s, b)
+    ]
+    return sorted(extra, key=lambda k: (exploratory_rank(unique[k], b), k))[:2]
+
+
+def safety_first(dev, b, ids, val):
+    ranks = {}
+    for k in ids:
+        a, c = dev[k]
+        x, y = val[k], val["c" + k[1:]]
+        z = val["base"]
+        d = exploratory_rank((a, c), b)
+        v = exploratory_rank((x, y), z)
+        if (
+            exploratory_eligible(a, b)
+            and exploratory_eligible(x, z)
+            and not any(d[:2] + v[:2])
+        ):
+            ranks[k] = (max(d[2], v[2]), d[3] + v[3], v, k)
+    return min(ranks, key=ranks.get) if ranks else None
