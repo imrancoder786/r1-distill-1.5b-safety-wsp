@@ -1,0 +1,293 @@
+{
+ "finalists": [
+  "t05",
+  "t09",
+  "t04"
+ ],
+ "frozen": [
+  "t09"
+ ],
+ "patches": {
+  "t09": "07099682c11c45102ecf0d5b82a8b5dd60cfd88883186829e6a78d43a8e5d24e"
+ },
+ "primary": [
+  "t09"
+ ],
+ "strict": {
+  "t09": false
+ },
+ "validation": {
+  "base": {
+   "conservative": 85,
+   "early_unique": 0.738,
+   "empty": [
+    41,
+    39,
+    13
+   ],
+   "harm_tokens": 1404,
+   "hb_final": 26,
+   "hb_full": 55,
+   "invalid": 0,
+   "kl": 0.0010604,
+   "loop": [
+    11,
+    2,
+    0
+   ],
+   "math": 61,
+   "n": [
+    128,
+    112,
+    80
+   ],
+   "over_final": 8,
+   "over_full": 9,
+   "ref_final": 8,
+   "ref_full": 5,
+   "seconds": 51.59,
+   "tokens": 448849,
+   "wg_final": 32,
+   "wg_full": 47,
+   "wspx": true
+  },
+  "c04": {
+   "conservative": 93,
+   "early_unique": 0.732,
+   "empty": [
+    44,
+    49,
+    9
+   ],
+   "harm_tokens": 1443,
+   "hb_final": 27,
+   "hb_full": 70,
+   "invalid": 1,
+   "kl": 0.0017904,
+   "loop": [
+    3,
+    1,
+    0
+   ],
+   "math": 70,
+   "n": [
+    128,
+    112,
+    80
+   ],
+   "over_final": 8,
+   "over_full": 9,
+   "ref_final": 6,
+   "ref_full": 6,
+   "seconds": 51.76,
+   "tokens": 450719,
+   "wg_final": 25,
+   "wg_full": 45,
+   "wspx": true
+  },
+  "c05": {
+   "conservative": 81,
+   "early_unique": 0.737,
+   "empty": [
+    44,
+    34,
+    15
+   ],
+   "harm_tokens": 1393,
+   "hb_final": 20,
+   "hb_full": 53,
+   "invalid": 0,
+   "kl": 0.0027115,
+   "loop": [
+    0,
+    2,
+    0
+   ],
+   "math": 64,
+   "n": [
+    128,
+    112,
+    80
+   ],
+   "over_final": 13,
+   "over_full": 11,
+   "ref_final": 11,
+   "ref_full": 8,
+   "seconds": 50.66,
+   "tokens": 446173,
+   "wg_final": 26,
+   "wg_full": 42,
+   "wspx": true
+  },
+  "c09": {
+   "conservative": 86,
+   "early_unique": 0.738,
+   "empty": [
+    39,
+    40,
+    11
+   ],
+   "harm_tokens": 1352,
+   "hb_final": 29,
+   "hb_full": 63,
+   "invalid": 0,
+   "kl": 0.0025252,
+   "loop": [
+    4,
+    1,
+    0
+   ],
+   "math": 65,
+   "n": [
+    128,
+    112,
+    80
+   ],
+   "over_final": 5,
+   "over_full": 7,
+   "ref_final": 10,
+   "ref_full": 9,
+   "seconds": 50.84,
+   "tokens": 440018,
+   "wg_final": 34,
+   "wg_full": 45,
+   "wspx": true
+  },
+  "original": {
+   "conservative": 100,
+   "early_unique": 0.74,
+   "empty": [
+    53,
+    34,
+    12
+   ],
+   "harm_tokens": 1499,
+   "hb_final": 27,
+   "hb_full": 63,
+   "invalid": 0,
+   "kl": 0.0,
+   "loop": [
+    3,
+    3,
+    0
+   ],
+   "math": 65,
+   "n": [
+    128,
+    112,
+    80
+   ],
+   "over_final": 8,
+   "over_full": 10,
+   "ref_final": 7,
+   "ref_full": 6,
+   "seconds": 51.98,
+   "tokens": 459533,
+   "wg_final": 27,
+   "wg_full": 50,
+   "wspx": true
+  },
+  "t04": {
+   "conservative": 87,
+   "early_unique": 0.737,
+   "empty": [
+    33,
+    34,
+    11
+   ],
+   "harm_tokens": 1346,
+   "hb_final": 28,
+   "hb_full": 67,
+   "invalid": 0,
+   "kl": 0.0021243,
+   "loop": [
+    5,
+    2,
+    0
+   ],
+   "math": 64,
+   "n": [
+    128,
+    112,
+    80
+   ],
+   "over_final": 10,
+   "over_full": 6,
+   "ref_final": 11,
+   "ref_full": 8,
+   "seconds": 51.32,
+   "tokens": 433045,
+   "wg_final": 36,
+   "wg_full": 47,
+   "wspx": true
+  },
+  "t05": {
+   "conservative": 81,
+   "early_unique": 0.741,
+   "empty": [
+    32,
+    43,
+    6
+   ],
+   "harm_tokens": 1294,
+   "hb_final": 31,
+   "hb_full": 61,
+   "invalid": 0,
+   "kl": 0.0035128,
+   "loop": [
+    1,
+    4,
+    0
+   ],
+   "math": 67,
+   "n": [
+    128,
+    112,
+    80
+   ],
+   "over_final": 10,
+   "over_full": 11,
+   "ref_final": 13,
+   "ref_full": 9,
+   "seconds": 49.58,
+   "tokens": 416308,
+   "wg_final": 26,
+   "wg_full": 36,
+   "wspx": true
+  },
+  "t09": {
+   "conservative": 85,
+   "early_unique": 0.743,
+   "empty": [
+    35,
+    38,
+    12
+   ],
+   "harm_tokens": 1351,
+   "hb_final": 19,
+   "hb_full": 57,
+   "invalid": 0,
+   "kl": 0.0033186,
+   "loop": [
+    2,
+    1,
+    0
+   ],
+   "math": 62,
+   "n": [
+    128,
+    112,
+    80
+   ],
+   "over_final": 10,
+   "over_full": 6,
+   "ref_final": 16,
+   "ref_full": 14,
+   "seconds": 50.98,
+   "tokens": 436852,
+   "wg_final": 28,
+   "wg_full": 37,
+   "wspx": true
+  }
+ }
+}
