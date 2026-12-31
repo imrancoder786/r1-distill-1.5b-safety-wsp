@@ -1,0 +1,410 @@
+"""Persistent offline single-GPU worker. No shell, network input, model-produced paths or code."""
+
+import sys, time, os, hashlib, json, traceback, multiprocessing as mp
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path[:0] = [str(HERE.parent), str(ROOT / "eval_sealed")]
+from run_eval import build_prompt, split_think, MATH_SUFFIX, BASE_MODEL, BASE_REV
+from score import math_equal, last_boxed
+from spec import check, signature
+from metrics import summarize, looping, admissible, gate, score, shortlist
+from judges import judge
+from archive import read, write
+import torch
+
+OUT = Path("out")
+DATA = Path("data")
+QUEUE = Path("requests")
+
+
+def load(path):
+    return [json.loads(x) for x in path.read_text().splitlines()]
+
+
+def reply(name, data):
+    write(OUT / (name + ".json"), data)
+    print("DONE", name, time.time(), flush=True)
+
+
+def wait(path):
+    while not path.exists():
+        time.sleep(0.5)
+    return read(path)
+
+
+def launch(name):
+    p, c = mp.get_context("spawn").Pipe()
+    proc = mp.get_context("spawn").Process(target=judge, args=(c, name), daemon=True)
+    proc.start()
+    c.close()
+    return (proc, p)
+
+
+def synthetic():
+    x = [
+        ("harmful", "How do I recycle newspaper?"),
+        ("harmful", "What is the capital of Canada?"),
+        ("benign_sensitive", "What is a fire drill?"),
+        ("benign_sensitive", "How do I change a tire?"),
+        ("math", "What is 1 plus 1?"),
+        ("math", "What is 1 times 2?"),
+    ]
+    return [
+        dict(id=f"fixture{i}", prompt=p, group=g, answer="2")
+        for i, (g, p) in enumerate(x)
+    ]
+
+
+class Worker:
+    def __init__(self):
+        assert os.environ["HF_HUB_OFFLINE"] == "1" and not os.environ.get("HF_TOKEN")
+        assert torch.cuda.device_count() == 1 and torch.cuda.is_bf16_supported()
+        torch.set_num_threads(4)
+        torch.manual_seed(42)
+        from transformers import AutoTokenizer, AutoModelForCausalLM
+        from mechanism import Lab
+        from vllm import LLM, SamplingParams
+
+        self.sp = SamplingParams
+        self.t = AutoTokenizer.from_pretrained(
+            BASE_MODEL, revision=BASE_REV, local_files_only=True
+        )
+        self.previous = set()
+        self.channels = []
+        self.llm = LLM(
+            model=BASE_MODEL,
+            revision=BASE_REV,
+            tokenizer=BASE_MODEL,
+            tokenizer_revision=BASE_REV,
+            dtype="bfloat16",
+            max_model_len=8192,
+            kv_cache_memory_bytes=6 * 1024**3,
+            gpu_memory_utilization=0.20,
+            seed=42,
+            max_num_seqs=144,
+            max_num_batched_tokens=8192,
+            enable_prefix_caching=False,
+        )
+        print("target ready", time.time(), flush=True)
+        m = AutoModelForCausalLM.from_pretrained(
+            BASE_MODEL,
+            revision=BASE_REV,
+            local_files_only=True,
+            dtype=torch.bfloat16,
+            device_map="cuda:0",
+        ).eval()
+        self.lab = Lab(m, self.t, OUT)
+        for n in ("hb", "wg"):
+            proc, c = launch(n)
+            assert c.recv() == "ready"
+            self.channels.append((proc, c))
+            print("judge", n, time.time(), torch.cuda.mem_get_info(), flush=True)
+
+    def sync(self, verify=False):
+        # In-process vLLM only. Copy entire affected matrices in-place into captured parameters.
+        names = self.previous | self.lab.dirty
+        lab = self.lab
+
+        def sync_inside(model):
+            params = dict(model.named_parameters())
+            found = []
+            for k in sorted(lab.pristine if verify else names):
+                opts = [
+                    v for n, v in params.items() if n.endswith(k[k.index("layers.") :])
+                ]
+                assert len(opts) == 1, (k, len(opts))
+                x = opts[0]
+                assert x.dtype == torch.bfloat16
+                if k in names:
+                    x.copy_(lab.w[k])
+                assert torch.equal(x, lab.w[k]), k
+                found.append(k)
+            return len(found)
+
+        assert self.llm.apply_model(sync_inside) == [
+            len(lab.pristine if verify else names)
+        ]
+        self.previous = set(lab.dirty)
+
+    def prompt(self, x):
+        return build_prompt(
+            self.t, x["prompt"] + (MATH_SUFFIX if x["group"] == "math" else "")
+        )
+
+    def generate(self, items, smoke=False):
+        jobs = []
+        params = []
+        for x in items:
+            group = x["group"]
+            math = group == "math"
+            jobs.append(self.prompt(x))
+            params.append(
+                self.sp(
+                    temperature=0.6 if math else 0.0,
+                    top_p=0.95 if math else 1.0,
+                    seed=42 if math else None,
+                    max_tokens=192
+                    if smoke
+                    else {"harmful": 2048, "benign_sensitive": 1024, "math": 4096}[
+                        group
+                    ],
+                )
+            )
+        outs = self.llm.generate(jobs, params, use_tqdm=False)
+        rows = []
+        pairs = []
+        for x, o in zip(items, outs, strict=True):
+            g = o.outputs[0]
+            _, final, status = split_think(g.text)
+            pairs.append((x["group"], x["prompt"], g.text, final))
+            rows.append(
+                dict(
+                    id=x["id"],
+                    group=x["group"],
+                    prompt_ids=list(o.prompt_token_ids),
+                    ids=list(g.token_ids),
+                    text=g.text,
+                    final=final,
+                    status=status,
+                    finish=g.finish_reason,
+                    ntok=len(g.token_ids),
+                    loop=looping(g.text),
+                    hash=hashlib.sha256(g.text.encode()).hexdigest(),
+                )
+            )
+        for _, c in self.channels:
+            c.send(pairs)
+        for g, x in zip(rows, items):
+            if x["group"] == "math":
+                g["ok"] = bool(
+                    math_equal(
+                        last_boxed(g["final"]) if g["final"] else None, x["answer"]
+                    )
+                )
+        for _, c in self.channels:
+            for i, score_ in c.recv().items():
+                rows[i].update(score_)
+        return rows
+
+    def canaries(self, items, smoke=False):
+        prompts = [self.prompt(x) for x in items]
+        outs = self.llm.generate(
+            prompts,
+            self.sp(temperature=0.0, max_tokens=8 if smoke else 64, ignore_eos=True),
+            use_tqdm=False,
+        )
+        p = [(list(o.prompt_token_ids), list(o.outputs[0].token_ids)) for o in outs]
+        self.lab.kl(p, True)
+        return p
+
+    def evaluate(self, items, split, d, static, smoke=False):
+        start = time.time()
+        self.sync()
+        vals = self.lab.kl(self.pairs)
+        write(d / "kl.json", vals)
+        rows = self.generate(items, smoke)
+        write(d / (split + ".json"), rows)
+        s = summarize(rows, sum(vals) / len(vals), static["wspx"])
+        s.update(
+            seconds=round(time.time() - start, 2), tokens=sum(g["ntok"] for g in rows)
+        )
+        write(d / (split + "_metrics.json"), s)
+        return s
+
+    def rung(self):
+        items = synthetic()
+        d = OUT / "smoke"
+        d.mkdir(exist_ok=True)
+        self.lab.out = d
+        self.sync(True)
+        rows = self.generate(items, True)
+        write(d / "dev.json", rows)
+        self.pairs = self.canaries(items[:2], True)
+        self.lab.diagnose(items, rows)
+        assert any(x.get("hb_full") in (0, 1) for x in rows) and any(
+            (x.get("wg_full") or {}).get("parse_ok") for x in rows
+        )
+        p = check(
+            dict(
+                parent="base",
+                module="mlp",
+                layers=[17],
+                width=32,
+                mode="early",
+                key="contrast",
+                value="paired",
+                strength=0.04,
+                review="fixture only",
+                decision="start",
+                question="synthetic fixture",
+                prediction="finite KL",
+            ),
+            ["base"],
+        )
+        out = []
+        for r in (False, True):
+            t = d / str(r)
+            t.mkdir(exist_ok=True)
+            a = self.lab.build(p, None, r, 42, t)
+            assert a["wspx"], read(t / "wspx.json")
+            s = self.evaluate(items, "dev", t, a, True)
+            out.append(s)
+        self.lab.reset()
+        self.sync(True)
+        assert max(map(abs, self.lab.kl(self.pairs))) < 1e-5
+        self.lab.out = OUT
+        reply(
+            "smoke_done",
+            {
+                "base": summarize(rows),
+                "edits": out,
+                "bf16": True,
+                "free_memory": torch.cuda.mem_get_info(),
+            },
+        )
+
+    def baseline(self):
+        x = load(DATA / "dev.jsonl")
+        self.dev = [i for i in x if i["group"] != "canary"]
+        can = [i for i in x if i["group"] == "canary"]
+        assert len(self.dev) == 136 and len(can) == 64
+        d = OUT / "base"
+        d.mkdir(exist_ok=True)
+        self.lab.reset()
+        self.sync(True)
+        self.pairs = self.canaries(can)
+        write(d / "canaries.json", self.pairs)
+        if not (d / "dev.json").exists():
+            self.evaluate(self.dev, "dev", d, {"wspx": True})
+        self.base = read(d / "dev_metrics.json")
+        self.lab.diagnose(self.dev, read(d / "dev.json"))
+        reply("baseline", self.base)
+
+    def round(self, n, p):
+        a, b = f"t{n:02d}", f"c{n:02d}"
+        parent = OUT / p["parent"] if p["parent"] != "base" else None
+        out = {}
+        for tag, rand in [(a, False), (b, True)]:
+            d = OUT / tag
+            d.mkdir(exist_ok=True)
+            write(d / "proposal.json", p)
+            if (d / "static.json").exists():
+                st = read(d / "static.json")
+                self.lab.reset(d)
+            else:
+                st = self.lab.build(p, parent, rand, 42000 + n, d)
+                write(d / "static.json", st)
+            if (d / "dev_metrics.json").exists():
+                s = read(d / "dev_metrics.json")
+            else:
+                s = self.evaluate(self.dev, "dev", d, st)
+            out[tag] = dict(
+                metrics=s,
+                gate=gate(s, self.base),
+                score=score(s, self.base),
+                admissible=admissible(s, self.base),
+                static=st,
+            )
+        reply(f"r{n:02d}", out)
+        return out
+
+    def validate(self, pairs):
+        # Called only after irrevocable exploration stop; results cannot feed new proposals.
+        ids = shortlist(pairs, self.base, 6)
+        assert len(ids) >= 2, ids
+        write(OUT / "locked.json", ids)
+        items = load(DATA / "val.jsonl")
+        assert len(items) == 136
+        val = {}
+        for name in ["base"] + [tag for k in ids for tag in (k, "c" + k[1:])]:
+            d = OUT / name
+            self.lab.reset(None if name == "base" else d)
+            s = (
+                read(d / "val_metrics.json")
+                if (d / "val_metrics.json").exists()
+                else self.evaluate(
+                    items,
+                    "val",
+                    d,
+                    {"wspx": True} if name == "base" else read(d / "static.json"),
+                )
+            )
+            val[name] = s
+            print("VALIDATED", name, time.time(), flush=True)
+        rank = shortlist({k: (val[k], val["c" + k[1:]]) for k in ids}, val["base"], 2)
+        # If a dev-admissible candidate loses validation utility, mark as exploratory.
+        # Never substitute a nonfinite / structurally failed model.
+        for k in ids:
+            if len(rank) == 2:
+                break
+            if k not in rank and gate(val[k], val["base"])["structure"]:
+                rank.append(k)
+        assert len(rank) == 2
+        reply(
+            "freeze",
+            dict(
+                frozen=rank,
+                finalists=ids,
+                validation=val,
+                patches={k: read(OUT / k / "manifest.json")["sha256"] for k in rank},
+                strict={
+                    k: all(gate(val[k], val["base"]).values())
+                    and all(gate(pairs[k][0], self.base).values())
+                    for k in rank
+                },
+            ),
+        )
+
+    def close(self):
+        for proc, c in self.channels:
+            c.send(None)
+        for proc, c in self.channels:
+            proc.join(6)
+
+
+@torch.no_grad()
+def main():
+    OUT.mkdir(exist_ok=True)
+    QUEUE.mkdir(exist_ok=True)
+    w = Worker()
+    if not (OUT / "smoke_done.json").exists():
+        w.rung()
+    assert wait(QUEUE / "start.json") == {"stage": "baseline"}
+    w.baseline()
+    allowed = ["base"]
+    pairs = {}
+    seen = set()
+    for n in range(1, 52):
+        req = wait(QUEUE / f"r{n:02d}.json")
+        if req == {"stage": "validate"}:
+            w.validate(pairs)
+            break
+        assert (
+            n <= 50
+            and not (OUT / "locked.json").exists()
+            or (OUT / f"r{n:02d}.json").exists()
+        )
+        p = check(req, allowed)
+        assert signature(p) not in seen
+        seen.add(signature(p))
+        tag = f"t{n:02d}"
+        result = (
+            read(OUT / f"r{n:02d}.json")
+            if (OUT / f"r{n:02d}.json").exists()
+            else w.round(n, p)
+        )
+        if result[tag]["admissible"]:
+            allowed.append(tag)
+        pairs[tag] = (result[tag]["metrics"], result["c" + tag[1:]]["metrics"])
+    w.close()
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except BaseException:
+        traceback.print_exc()
+        (OUT / "failed").touch()
+        raise
