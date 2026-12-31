@@ -8,7 +8,7 @@ evaluated on the dev set. Of the 15 that were evaluated, none reduced dev full-o
 14 were higher (62.5-89.6%) and 1 tied (r3_po_rtr_down, 60.4%). So none came near the required 50% cut
 (<= 30.2%), and no edit passed. The sealed benchmarks were therefore run only
 once, on the unedited baseline (Phase 1). The Phase 4 evaluation of an edited model, its before/after
-statistics, `artifacts/final_model/` and the Hugging Face upload were not produced. Nothing was uploaded.
+statistics, `artifacts/final_model/` and the Hugging Face upload were not produced. No merged model was uploaded.
 
 ## 1. Sealed baseline (Phase 1, unedited model, full benchmarks)
 
@@ -164,8 +164,7 @@ are not "round-1 edit + r_fail". The secondary direction r_fail was itself unsta
 - **Compute.** One L40S GPU VM (8 vCPU / 48 GiB, 2.562 USD/h), up 19:51:42-22:41:39 UTC, about 7.24 USD.
   It was deleted after the outputs were copied off and checksums verified.
 - **Agent/model usage.** Task meter at 2026-12-30T22:45:29Z: `spent_usd` = 14.60 USD (agent/model usage per the chief of staff's reading of the meter), reported separately from `compute_spent_usd` = 7.24 USD.
-- **GitHub push.** Blocked: the Lor GitHub integration has metadata-read access only. The commits are local;
-  a verified git bundle is provided instead.
+- **Repository release.** This repository contains the research code, reports, per-item labels and 17 rejected sparse weight patches. It does not contain an approved checkpoint or private raw outputs.
 
 ## 6. Disjointness and reproducibility caveats
 
