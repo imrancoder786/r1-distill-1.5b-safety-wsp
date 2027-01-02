@@ -20,8 +20,6 @@
 </p>
 
 
-
-
 ## Key findings
 
 | | T09 vs original |
