@@ -1,14 +1,39 @@
-# Weight-Space Programming for LLM Safety
-
-**DeepSeek-R1-Distill-Qwen-1.5B · V3** — An exploratory study of sparse, training-free weight edits for reducing harmful model outputs while preserving reasoning and general knowledge.
+<h1 align="center">Weight-Space Programming for LLM Safety</h1>
 
 <p align="center">
-  <img src="assets/wsp_research.png" alt="Research animation preview: DeepSeek-R1-Distill-Qwen-1.5B" width="760">
+  <b>Sparse, training-free weight edits to reduce harmful outputs while preserving reasoning and general knowledge</b><br>
+  <sub>DeepSeek-R1-Distill-Qwen-1.5B · V3 · Exploratory study</sub>
 </p>
 
-<sub>Research visualization supplied by the author (static preview).</sub>
+<p align="center">
+  <a href="https://huggingface.co/imrancoder/DeepSeek-R1-Distill-Qwen-1.5B-WSP-V3-T09"><img src="https://img.shields.io/badge/Hugging_Face-T09_model-FFD21E?logo=huggingface&logoColor=black" alt="T09 model on Hugging Face"></a>
+  <a href="https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B"><img src="https://img.shields.io/badge/Base-DeepSeek--R1--Distill--Qwen--1.5B-4D6BFE" alt="Base model"></a>
+  <img src="https://img.shields.io/badge/Training-none-2EA44F" alt="Training-free">
+  <img src="https://img.shields.io/badge/Weights_changed-0.078%25-8250DF" alt="0.078% of weights changed">
+  <img src="https://img.shields.io/badge/Status-research_only-D29922" alt="Research only">
+</p>
 
-[**Hugging Face model (T09)**](https://huggingface.co/imrancoder/DeepSeek-R1-Distill-Qwen-1.5B-WSP-V3-T09) · [Methodology](asc/V3.md) · [Evaluation results](asc/v3/RESULTS.md) · [Reproduction](REPRODUCE.md) · [Round records](asc/v3/rounds.json) · [Model release information](docs/model-card-t09.md)
+<p align="center">
+  <a href="#key-findings"><b>Key findings</b></a> ·
+  <a href="#method">Method</a> ·
+  <a href="#evaluation">Evaluation</a> ·
+  <a href="#checkpoints-and-reproduction">Reproduction</a> ·
+  <a href="#limitations-and-responsible-use">Limitations</a>
+</p>
+
+<p align="center">
+  <img src="assets/wsp_research_loop.gif" alt="Animation of the weight-space programming research" width="760">
+</p>
+
+<p align="center">
+  <a href="asc/V3.md">Methodology</a> ·
+  <a href="asc/v3/RESULTS.md">Results</a> ·
+  <a href="REPRODUCE.md">Reproduce</a> ·
+  <a href="asc/v3/rounds.json">Round records</a> ·
+  <a href="docs/model-card-t09.md">Model card</a>
+</p>
+
+---[Round records](asc/v3/rounds.json) · [Model release information](docs/model-card-t09.md)
 
 ## Key findings
 
