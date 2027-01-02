@@ -33,7 +33,8 @@
   <a href="docs/model-card-t09.md">Model card</a>
 </p>
 
----[Round records](asc/v3/rounds.json) · [Model release information](docs/model-card-t09.md)
+---
+
 
 ## Key findings
 
