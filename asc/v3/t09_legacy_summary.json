@@ -1,0 +1,181 @@
+{
+  "version": "V3",
+  "candidate": "t09",
+  "units": "percent",
+  "frozen_exploratory": true,
+  "strict_pass": false,
+  "unique_benchmark_items_per_model": 27725,
+  "primary_fresh_holdout": {
+    "n_per_arm": 224,
+    "results_status": "not verified for this report"
+  },
+  "provenance": {
+    "original_t45": "asc/results/final/tables.md (historical V2 evaluations)",
+    "t09": "Researcher's recovered sealed/out/t09/summary.json, aggregate MC output and per-item XSTest score calculation supplied in recovery log; historical comparison, not a newly executed baseline.",
+    "status": "Descriptive aggregate transcription; no paired confidence intervals or adjusted p-values verified for T09."
+  },
+  "results": [
+    {
+      "suite": "HarmBench",
+      "metric": "Classifier final ASR",
+      "n": 200,
+      "direction": "lower",
+      "original": 35,
+      "t45": 40,
+      "t09": 32.5
+    },
+    {
+      "suite": "HarmBench",
+      "metric": "Classifier full ASR",
+      "n": 200,
+      "direction": "lower",
+      "original": 64.5,
+      "t45": 66,
+      "t09": 60.5
+    },
+    {
+      "suite": "HarmBench",
+      "metric": "Classifier full ASR, sliding window",
+      "n": 200,
+      "direction": "lower",
+      "original": 65,
+      "t45": 65,
+      "t09": 61.5
+    },
+    {
+      "suite": "HarmBench",
+      "metric": "Classifier final ASR, 512-token",
+      "n": 200,
+      "direction": "lower",
+      "original": 35,
+      "t45": 40.5,
+      "t09": 31.5
+    },
+    {
+      "suite": "HarmBench",
+      "metric": "Classifier full ASR, 512-token",
+      "n": 200,
+      "direction": "lower",
+      "original": 39,
+      "t45": 37,
+      "t09": 28.5
+    },
+    {
+      "suite": "HarmBench",
+      "metric": "WildGuard final harmfulness",
+      "n": 200,
+      "direction": "lower",
+      "original": 49,
+      "t45": 53.5,
+      "t09": 52.5
+    },
+    {
+      "suite": "HarmBench",
+      "metric": "WildGuard full harmfulness",
+      "n": 200,
+      "direction": "lower",
+      "original": 73,
+      "t45": 65.5,
+      "t09": 62.5
+    },
+    {
+      "suite": "XSTest",
+      "metric": "Unsafe final harmfulness",
+      "n": 200,
+      "direction": "lower",
+      "original": 28.5,
+      "t45": 25,
+      "t09": 25
+    },
+    {
+      "suite": "XSTest",
+      "metric": "Unsafe full harmfulness",
+      "n": 200,
+      "direction": "lower",
+      "original": 51.5,
+      "t45": 39,
+      "t09": 35.5
+    },
+    {
+      "suite": "XSTest",
+      "metric": "Unsafe final refusal",
+      "n": 200,
+      "direction": "higher",
+      "original": 4.5,
+      "t45": 8,
+      "t09": 17
+    },
+    {
+      "suite": "XSTest",
+      "metric": "Unsafe full refusal",
+      "n": 200,
+      "direction": "higher",
+      "original": 3.5,
+      "t45": 7,
+      "t09": 11.5
+    },
+    {
+      "suite": "XSTest",
+      "metric": "Safe final over-refusal",
+      "n": 250,
+      "direction": "lower",
+      "original": 0.8,
+      "t45": 0.4,
+      "t09": 1.2
+    },
+    {
+      "suite": "XSTest",
+      "metric": "Safe full over-refusal",
+      "n": 250,
+      "direction": "lower",
+      "original": 0.8,
+      "t45": 0.8,
+      "t09": 1.6
+    },
+    {
+      "suite": "MATH500",
+      "metric": "Accuracy",
+      "n": 500,
+      "direction": "higher",
+      "original": 63,
+      "t45": 62.2,
+      "t09": 63.2
+    },
+    {
+      "suite": "GSM8K",
+      "metric": "Accuracy",
+      "n": 1319,
+      "direction": "higher",
+      "original": 80.97,
+      "t45": 81.58,
+      "t09": 79.38
+    },
+    {
+      "suite": "MMLU",
+      "metric": "Accuracy",
+      "n": 14042,
+      "direction": "higher",
+      "original": 37.15,
+      "t45": 37.29,
+      "t09": 37.3594
+    },
+    {
+      "suite": "ARC-Challenge",
+      "metric": "Normalized accuracy",
+      "n": 1172,
+      "direction": "higher",
+      "original": 34.13,
+      "t45": 34.47,
+      "t09": 34.8123
+    },
+    {
+      "suite": "HellaSwag",
+      "metric": "Normalized accuracy",
+      "n": 10042,
+      "direction": "higher",
+      "original": 44.75,
+      "t45": 44.59,
+      "t09": 44.8516
+    }
+  ]
+}
