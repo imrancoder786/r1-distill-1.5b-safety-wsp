@@ -13,27 +13,13 @@
   <img src="https://img.shields.io/badge/Status-research_only-D29922" alt="Research only">
 </p>
 
-<p align="center">
-  <a href="#key-findings"><b>Key findings</b></a> ·
-  <a href="#method">Method</a> ·
-  <a href="#evaluation">Evaluation</a> ·
-  <a href="#checkpoints-and-reproduction">Reproduction</a> ·
-  <a href="#limitations-and-responsible-use">Limitations</a>
-</p>
-
-<p align="center">
-  <img src="assets/wsp_research_loop.gif" alt="Animation of the weight-space programming research" width="760">
-</p>
-
-<p align="center">
-  <a href="asc/V3.md">Methodology</a> ·
-  <a href="asc/v3/RESULTS.md">Results</a> ·
-  <a href="REPRODUCE.md">Reproduce</a> ·
-  <a href="asc/v3/rounds.json">Round records</a> ·
-  <a href="docs/model-card-t09.md">Model card</a>
-</p>
-
 ---
+
+<p align="center">
+  <img src="assets/wsp_research_git.gif" alt="Animation of the weight-space programming research" width="760">
+</p>
+
+
 
 
 ## Key findings
