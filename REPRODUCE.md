@@ -2,6 +2,10 @@
 
 The active research version is V3. Begin with [the preregistered protocol](asc/V3.md) and [the aggregate results](asc/v3/RESULTS.md). Use [V2 staging](asc/REPRODUCE.md) for pinned datasets, judges, environment and original reference preparation; follow V3-specific changes in the protocol rather than V2's search rules.
 
+## Public T09 checkpoint
+
+[Download the verified full BF16 model](https://huggingface.co/imrancoder/DeepSeek-R1-Distill-Qwen-1.5B-WSP-V3-T09) at revision `46dcc0288c8fdfd4e138c652e6dbbd9014634655`. All 339 tensor hashes and eight uploaded file checksums were verified in the public release workflow. The original recovery archive remains private.
+
 ## Exact checkpoint replay
 
 T09 is a cumulative BF16 edit relative to the pristine DeepSeek-R1-Distill-Qwen-1.5B revision `ad9f0ae0864d7fbcd1cd905e3c6c5b069cc8b562`. The sparse checkpoint stores replacement columns, not an adapter or an approximate additive delta.

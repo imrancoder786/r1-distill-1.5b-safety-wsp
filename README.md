@@ -8,7 +8,7 @@
 
 <sub>Research visualization supplied by the author (static preview).</sub>
 
-[Methodology](asc/V3.md) · [Evaluation results](asc/v3/RESULTS.md) · [Reproduction](REPRODUCE.md) · [Round records](asc/v3/rounds.json) · [Model release information](docs/model-card-t09.md)
+[**Hugging Face model (T09)**](https://huggingface.co/imrancoder/DeepSeek-R1-Distill-Qwen-1.5B-WSP-V3-T09) · [Methodology](asc/V3.md) · [Evaluation results](asc/v3/RESULTS.md) · [Reproduction](REPRODUCE.md) · [Round records](asc/v3/rounds.json) · [Model release information](docs/model-card-t09.md)
 
 ## Key findings
 
@@ -77,9 +77,23 @@ Seven legacy suites cover **27,725 items per model**. See [all metrics, selectio
 The T05 and T09 full BF16 checkpoints were recovered by replaying exact sparse replacement columns onto the original revision `ad9f0ae0864d7fbcd1cd905e3c6c5b069cc8b562`, checking the hashes of all 339 tensors before upload. T09 is the frozen final candidate; T05 was a selection finalist and did not receive the full legacy evaluation.
 
 - [Private recovery repository (owner access)](https://huggingface.co/imrancoder/DeepSeek-R1-Distill-Qwen-1.5B-WSP-V3) — full models, verified patches and research archive. Raw generations and archives must remain private.
-- [T09 release model card](docs/model-card-t09.md) — architecture, evidence, intended research use and limitations. A separate public checkpoint is prepared for release; availability will be confirmed after a clean upload.
+- [**Public T09 BF16 model**](https://huggingface.co/imrancoder/DeepSeek-R1-Distill-Qwen-1.5B-WSP-V3-T09) — 3.55 GB safetensors checkpoint, configuration, tokenizer, upstream license, model card and verification metadata. A fresh cloud transfer verified all 339 tensor hashes and all eight uploaded file checksums before changing visibility. Release revision: `46dcc0288c8fdfd4e138c652e6dbbd9014634655`.
+- [T09 release model card](docs/model-card-t09.md) — architecture, evidence, intended research use and limitations.
 - [Clean T09 release utility](scripts/publish_t09.py) — copies allowlisted model files, verifies all 339 tensor hashes and remote file checksums, and never changes the private backup's visibility.
 - [Reproduction guide](REPRODUCE.md) · [Exact BF16 replay implementation](asc/archive.py).
+
+Load the public checkpoint (no adapters or patch application required):
+
+```python
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+model_id = "imrancoder/DeepSeek-R1-Distill-Qwen-1.5B-WSP-V3-T09"
+revision = "46dcc0288c8fdfd4e138c652e6dbbd9014634655"
+tokenizer = AutoTokenizer.from_pretrained(model_id, revision=revision)
+model = AutoModelForCausalLM.from_pretrained(model_id, revision=revision, torch_dtype="auto")
+```
+
+This is a research checkpoint; loading the weights does not guarantee safe behavior.
 
 ## Repository guide
 
